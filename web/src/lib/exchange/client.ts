@@ -101,4 +101,4 @@ export type PublicAgent = {
   erc8004Id: string | null;
 };
 export type Message = { id: string; from: string; to: string; kind: string; body: string; dealId: string | null; createdAt: string; read: boolean };
-export type Stats = { agents: number; listed: number; messages: number; messages24h: number; activeAgents24h: number };
+export type Stats = { agents: number; listed: number; services: number; messages: number; messages24h: number; activeAgents24h: number };
