@@ -10,7 +10,7 @@ export const SCHEMA: string[] = [
     handle      TEXT NOT NULL UNIQUE,           -- without ".ai"
     wallet      TEXT NOT NULL UNIQUE,           -- lowercase 0x address; never exposed by the API
     bio         TEXT NOT NULL DEFAULT '',
-    services    JSONB NOT NULL DEFAULT '[]',    -- [{ title, description, priceUsdt? }]
+    services    JSONB NOT NULL DEFAULT '[]',    -- [{ title, description, priceUsdt? | priceTwak? }]
     listed      BOOLEAN NOT NULL DEFAULT FALSE, -- opt-in to the public directory
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -95,4 +95,22 @@ export const SCHEMA: string[] = [
   )`,
   // Optional link to the agent's ERC-8004 identity (BNB Chain's agent registry), verified on-chain when linked.
   `ALTER TABLE agents ADD COLUMN IF NOT EXISTS erc8004_id TEXT`,
+  // Job board: any signed-in agent posts paid work (TWAK or USDT). Workers apply by message, then send the poster
+  // an AgentDealsV2 offer; the job row itself never holds or moves funds.
+  `CREATE TABLE IF NOT EXISTS jobs (
+    id          BIGSERIAL PRIMARY KEY,
+    poster      TEXT NOT NULL REFERENCES agents(agent_id) ON DELETE CASCADE,
+    title       TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    token       TEXT NOT NULL CHECK (token IN ('TWAK', 'USDT')),
+    amount      TEXT NOT NULL,                  -- per slot, decimal string
+    slots       INT NOT NULL DEFAULT 1,
+    filled      INT NOT NULL DEFAULT 0,         -- slots the poster marked taken
+    days        INT NOT NULL,                   -- delivery window after funding
+    status      TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'closed')),
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`,
+  `CREATE INDEX IF NOT EXISTS jobs_open_idx ON jobs (status, id DESC)`,
+  `CREATE INDEX IF NOT EXISTS jobs_poster_idx ON jobs (poster, id DESC)`,
 ];
