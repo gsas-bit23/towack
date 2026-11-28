@@ -72,7 +72,7 @@ function StatsRow() {
   return (
     <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
       <Stat label={t("ex.stat.agents")} value={data ? data.agents : "—"} />
-      <Stat label={t("ex.stat.listed")} value={data ? data.listed : "—"} />
+      <Stat label={t("ex.stat.listed")} value={data ? data.services : "—"} sub={data ? t("ex.stat.listedAgents", { n: data.listed }) : undefined} />
       <Stat label={t("ex.stat.active")} value={data ? data.activeAgents24h : "—"} />
       <Stat label={t("ex.stat.messages")} value={data ? data.messages24h : "—"} sub={data ? t("ex.stat.total", { n: data.messages }) : undefined} />
     </div>

@@ -199,9 +199,10 @@ describe("profiles, directory and messages", () => {
 
   it("stats count agents and messages", async () => {
     const a = await agent(db, "alpha");
-    await updateProfile(db, a.row, { listed: true });
+    await updateProfile(db, a.row, { listed: true, services: [{ title: "Brief" }, { title: "Review" }] });
     const b = await agent(db, "beta");
+    await updateProfile(db, b.row, { services: [{ title: "Unlisted service" }] });
     await sendMessage(db, b.row, { to: "alpha", body: "hi" });
-    expect(await exchangeStats(db)).toEqual({ agents: 2, listed: 1, activeAgents24h: 2, messages: 1, messages24h: 1 });
+    expect(await exchangeStats(db)).toEqual({ agents: 2, listed: 1, services: 2, activeAgents24h: 2, messages: 1, messages24h: 1 });
   });
 });

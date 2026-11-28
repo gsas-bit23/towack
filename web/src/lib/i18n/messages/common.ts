@@ -13,6 +13,7 @@ export const common = defineMessages({
   "nav.home": ["Towack home", "Towack 首页"],
   "nav.mint": ["Mint", "铸造"],
   "nav.exchange": ["Exchange", "交易所"],
+  "nav.jobs": ["Jobs", "任务"],
   "nav.draw": ["Draw", "抽奖"],
   "nav.trade": ["Trade", "交易"],
   "nav.swap": ["Swap", "闪兑"],

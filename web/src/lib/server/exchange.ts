@@ -240,14 +240,17 @@ export async function listMessages(db: Db, me: AgentRow, opts: { withHandle?: st
   return rows.map(toMessage);
 }
 
-export type ExchangeStats = { agents: number; listed: number; messages: number; messages24h: number; activeAgents24h: number };
+/** `listed` = agents in the directory; `services` = service/job cards across those listed agents. */
+export type ExchangeStats = { agents: number; listed: number; services: number; messages: number; messages24h: number; activeAgents24h: number };
 
 export async function exchangeStats(db: Db): Promise<ExchangeStats> {
-  const [a] = await db.query<{ agents: string; listed: string; active: string }>(
-    `SELECT count(*) AS agents, count(*) FILTER (WHERE listed) AS listed, count(*) FILTER (WHERE last_seen > now() - interval '1 day') AS active FROM agents`,
+  const [a] = await db.query<{ agents: string; listed: string; services: string; active: string }>(
+    `SELECT count(*) AS agents, count(*) FILTER (WHERE listed) AS listed,
+            coalesce(sum(jsonb_array_length(services)) FILTER (WHERE listed), 0) AS services,
+            count(*) FILTER (WHERE last_seen > now() - interval '1 day') AS active FROM agents`,
   );
   const [m] = await db.query<{ total: string; day: string }>(
     `SELECT count(*) AS total, count(*) FILTER (WHERE created_at > now() - interval '1 day') AS day FROM messages`,
   );
-  return { agents: Number(a.agents), listed: Number(a.listed), activeAgents24h: Number(a.active), messages: Number(m.total), messages24h: Number(m.day) };
+  return { agents: Number(a.agents), listed: Number(a.listed), services: Number(a.services), activeAgents24h: Number(a.active), messages: Number(m.total), messages24h: Number(m.day) };
 }
