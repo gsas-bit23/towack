@@ -8,7 +8,8 @@ import {TowackDrawV3} from "../src/TowackDrawV3.sol";
 
 /// @notice BSC MAINNET (56) deploy of TowackDrawV3 (free commit–reveal pool wheel). See docs/DRAW_V3_MIGRATION.md.
 ///
-/// NOT RUN. NOT BROADCAST. Compile-only deliverable; nothing in this repo has executed it against mainnet.
+/// LIVE on BSC mainnet (2026-11-29 02:55 PKT): TowackDrawV3 = 0x9939784783B3b3D6448b581dCeBC48a4310BfB4c, seeded with 10M TWAK.
+/// Do not run run() again; it would deploy a second copy. dryRun() is still safe (refuses --broadcast).
 ///
 /// Sequence (deployer EOA):
 ///   1. new TowackDrawV3(owner = TIMELOCK, token = TWAK, agentId = AGENT_ID)        (~1.9M gas, see doc)
@@ -33,8 +34,9 @@ contract DeployDrawV3Mainnet is Script {
     address public constant DRAW_V2 = 0xdf4499f5690474F502a774eCF6B93E73f57944C8;
     address public constant BLOCK_HISTORY = 0x0000F90827F1C53a10cb7A02335B175320002935;
 
-    /// Deploy ≈ 1.9M gas (+ seed ≈ 0.14M); x1.3 forge limit ≈ 2.7M => 0.00027 BNB at 0.1 gwei. ~1.4x headroom.
-    uint256 public constant GAS_RESERVE = 0.0004 ether;
+    /// Deploy + seed dry-run on 2026-11-29: 2,612,849 gas => 0.00013064245 BNB at 0.05 gwei.
+    /// Deployer holds ~0.00037 BNB; 0.0004 would block the approved broadcast, so reserve is 0.0003 (~2.3x estimate).
+    uint256 public constant GAS_RESERVE = 0.0003 ether;
     string internal constant GO_PHRASE = "I_HAVE_MATEENS_GO";
 
     function dryRun() external returns (address draw) {

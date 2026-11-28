@@ -21,9 +21,9 @@ describe("production chain lock", () => {
     expect(ADDRESSES[56].drawV2).toBeDefined();
   });
 
-  it("keeps Draw V3 unset until deployed, so /lottery stays on the live DrawV2", async () => {
+  it("records the live Draw V3 on this branch (site stays on DrawV2 until the post-mint merge)", async () => {
     const { ADDRESSES } = await import("./addresses");
-    expect(ADDRESSES[56].drawV3).toBeUndefined();
+    expect(ADDRESSES[56].drawV3).toBe("0x9939784783B3b3D6448b581dCeBC48a4310BfB4c");
     expect(ADDRESSES[56].drawV2).toBe("0xdf4499f5690474F502a774eCF6B93E73f57944C8");
   });
 

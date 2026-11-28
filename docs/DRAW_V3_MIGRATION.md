@@ -1,3 +1,5 @@
+> **LIVE (29 Nov 2026, 2:55 AM PKT).** TowackDrawV3 is at [`0x9939784783B3b3D6448b581dCeBC48a4310BfB4c`](https://bscscan.com/address/0x9939784783B3b3D6448b581dCeBC48a4310BfB4c#code) (Sourcify exact_match + BscScan verified), seeded with 10,000,000 TWAK. Do **not** re-run `run()`. The address is recorded on branch `draw-v3-free-randomness` only; do not merge to main or deploy Vercel until after the paid mint window closes (30 Nov 2026, 7:17 PM PKT). DrawV2 / Launch / Timelock were not modified.
+
 # Draw V3 migration plan (TowackDrawV3, free randomness)
 
 Status: **plan only. Nothing here has been deployed or broadcast.** `script/DeployDrawV3Mainnet.s.sol` is compile-only;
