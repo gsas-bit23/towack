@@ -103,6 +103,8 @@ export type Job = {
   days: number;
   status: "open" | "closed";
   createdAt: string;
+  /** Poster's wallet covers all its open jobs (true/false), or unknown (null). A signal, not a guarantee. */
+  backed?: boolean | null;
 };
 export type PublicAgent = {
   handle: string;

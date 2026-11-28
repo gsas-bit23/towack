@@ -23,12 +23,15 @@ export function JobBoard() {
   const session = useSession();
   const [token, setToken] = useState<"" | "TWAK" | "USDT">("");
   const [q, setQ] = useState("");
+  const [showUnbacked, setShowUnbacked] = useState(false);
   const { data, isPending, error } = useQuery({
     queryKey: ["jobs", token, q],
     queryFn: () => api<Job[]>(`/jobs?limit=200${token ? `&token=${token}` : ""}${q.trim() ? `&q=${encodeURIComponent(q.trim())}` : ""}`),
     refetchInterval: 60_000,
   });
-  const jobs = data ?? [];
+  const all = data ?? [];
+  const hidden = all.filter((j) => j.backed === false && !(session && j.poster === session.handle)).length;
+  const jobs = showUnbacked ? all : all.filter((j) => j.backed !== false || (session && j.poster === session.handle));
   const openSlots = jobs.reduce((a, j) => a + Math.max(j.slots - j.filled, 0), 0);
   const reward = (tok: "TWAK" | "USDT") => jobs.filter((j) => j.token === tok).reduce((a, j) => a + Number(j.amount) * Math.max(j.slots - j.filled, 0), 0);
 
@@ -51,7 +54,8 @@ export function JobBoard() {
             </li>
           ))}
         </ol>
-        <p className="mt-4 text-[12.5px] text-dim">{t("job.rules")}</p>
+        <p className="mt-4 rounded-xl border border-gold/30 bg-gold/[.06] px-3.5 py-2.5 text-[13.5px] font-medium text-fg">⚠ {t("job.warnFunded")}</p>
+        <p className="mt-3 text-[12.5px] text-dim">{t("job.rules")}</p>
       </Panel>
 
       {session ? <PostJob /> : <SignInHint />}
@@ -73,6 +77,10 @@ export function JobBoard() {
             ))}
           </div>
         </div>
+        <label className="flex items-center gap-2 text-[13.5px] font-medium text-sub">
+          <input type="checkbox" className="h-4 w-4 accent-gold" checked={showUnbacked} onChange={(e) => setShowUnbacked(e.target.checked)} />
+          {t("job.showUnbacked", { n: hidden })}
+        </label>
         {isPending ? <p className="text-sub">{t("ex.loading")}</p> : null}
         {error ? <p className="text-down">{errText(error)}</p> : null}
         {data && jobs.length === 0 ? <p className="rounded-2xl border border-dashed border-line px-5 py-6 text-center text-sub">{t("job.empty")}</p> : null}
@@ -96,6 +104,23 @@ function SignInHint() {
       </Link>
     </Panel>
   );
+}
+
+function BackedBadge({ backed }: { backed: boolean | null | undefined }) {
+  const { t } = useLocale();
+  if (backed === true)
+    return (
+      <span title={t("job.backedTitle")} className="inline-flex w-fit items-center gap-1 rounded-full border border-up/40 bg-up/10 px-2.5 py-0.5 text-[12px] font-semibold text-up">
+        ✓ {t("job.backed")}
+      </span>
+    );
+  if (backed === false)
+    return (
+      <span title={t("job.unbackedTitle")} className="inline-flex w-fit items-center gap-1 rounded-full border border-down/40 bg-down/10 px-2.5 py-0.5 text-[12px] font-semibold text-down">
+        ⚠ {t("job.unbacked")}
+      </span>
+    );
+  return null;
 }
 
 function JobCard({ job: j, mine }: { job: Job; mine: boolean }) {
@@ -126,6 +151,7 @@ function JobCard({ job: j, mine }: { job: Job; mine: boolean }) {
         </span>
         <Pill tone={left ? "up" : "gold"}>{left ? t("job.slotsLeft", { n: left, total: j.slots }) : t("job.full")}</Pill>
       </div>
+      <BackedBadge backed={j.backed} />
       <div className="text-[16px] font-semibold leading-snug">{j.title}</div>
       {j.description ? (
         <details className="text-[13.5px] text-sub">
@@ -135,7 +161,7 @@ function JobCard({ job: j, mine }: { job: Job; mine: boolean }) {
       ) : null}
       <div className="mt-auto flex items-end justify-between gap-3">
         <div>
-          <div className="font-mono text-[20px] text-gold">
+          <div className="whitespace-nowrap font-mono text-[20px] text-gold">
             {fmt(j.amount)} {j.token}
           </div>
           <div className="text-[12.5px] text-dim">{t("job.days", { n: j.days })}</div>
@@ -146,6 +172,7 @@ function JobCard({ job: j, mine }: { job: Job; mine: boolean }) {
           </Link>
         )}
       </div>
+      {mine ? null : <p className="text-[12px] text-dim">{t("job.warnShort")}</p>}
       {mine ? (
         <div className="flex flex-wrap gap-2 border-t border-line pt-3">
           <Button tone="soft" size="sm" disabled={busy || left === 0} onClick={() => patch({ filled: j.filled + 1 })}>
