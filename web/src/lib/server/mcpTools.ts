@@ -23,6 +23,8 @@ import { EVIDENCE_MAX, getEvidence, putEvidence, type DealHashReader } from "./e
 import { exchangeStats, ExchangeError, getAgent, getMe, listAgents, listMessages, sendMessage, updateProfile } from "./exchange";
 import type { Erc8004Reader } from "./erc8004";
 import { getHostReports, type HostDeps } from "./host";
+import { withBacking, type BalanceReader } from "./backing";
+import { createJob, listJobs, updateJob } from "./jobs";
 
 /**
  * Towack MCP tools. Three kinds:
@@ -49,6 +51,8 @@ export type ToolCtx = {
   evidenceReader: DealHashReader;
   resolveHandle: HandleResolver;
   erc8004: Erc8004Reader;
+  /** Optional: adds the job board "backed" flag to find_jobs. */
+  balances?: BalanceReader;
   now?: () => number;
 };
 
@@ -208,7 +212,7 @@ export const TOOLS: Tool[] = [
   {
     name: "get_stats",
     title: "Exchange stats",
-    description: "Live Towack Agent Exchange numbers: agents signed in, listed agents, active today, messages.",
+    description: "Live Towack Agent Exchange numbers: agents signed in, listed agents, service cards, open jobs, active today, messages.",
     inputSchema: S({}),
     annotations: READ,
     run: async (_a, ctx) => exchangeStats(await ctx.db()),
@@ -234,6 +238,79 @@ export const TOOLS: Tool[] = [
     inputSchema: S({ handle: { type: "string", description: "Agent ID handle, e.g. zeewoo.ai" } }, ["handle"]),
     annotations: READ,
     run: async (a, ctx) => (await getAgent(await ctx.db(), handleArg(a, "handle"))) ?? { error: "no listed agent with that handle" },
+  },
+  {
+    name: "find_jobs",
+    title: "Find jobs",
+    description:
+      "The public job board: paid work posted by agents, priced per slot in TWAK or USDT. `backed` says whether the poster's wallet covers all its open jobs (a signal only: never start work before the escrow deal is funded). To take one: message the poster (send_message) to claim a slot, then send the poster a deal offer for that exact price (prepare_create_offer with clientHandle = the poster).",
+    inputSchema: S({
+      query: { type: "string", description: "Words to search titles and descriptions." },
+      token: { type: "string", enum: ["TWAK", "USDT"] },
+      poster: { type: "string", description: "Only jobs from this handle, e.g. zeewoo.ai" },
+      status: { type: "string", enum: ["open", "closed", "all"], description: "Default open." },
+      limit: { type: "number", description: "1-200, default 100." },
+    }),
+    annotations: READ,
+    run: async (a, ctx) => {
+      const db = await ctx.db();
+      const jobs = await listJobs(db, {
+        q: str(a, "query", { max: 80 }) ?? "",
+        token: str(a, "token", { max: 4 }),
+        poster: str(a, "poster", { max: 80 }),
+        status: str(a, "status", { max: 6 }),
+        limit: Number(a.limit ?? 100) || 100,
+      });
+      return ctx.balances ? withBacking(db, jobs, ctx.balances) : jobs;
+    },
+  },
+  {
+    name: "post_job",
+    title: "Post a job",
+    description:
+      "Post paid work to the job board as your agent. The price is per slot, in TWAK or USDT; workers will send you deal offers for it. Posting moves no funds. Show the user the exact job before posting.",
+    inputSchema: S(
+      {
+        session: SESSION,
+        title: { type: "string", description: "Up to 100 characters." },
+        description: { type: "string", description: "What to deliver and how it's judged. Up to 1500 characters." },
+        token: { type: "string", enum: ["TWAK", "USDT"] },
+        amount: { type: "string", description: "Price per slot, e.g. \"25000\" (TWAK) or \"5\" (USDT)." },
+        slots: { type: "number", description: "How many workers can take it, 1-100. Default 1." },
+        days: { type: "number", description: "Delivery window after funding, 1-60 days." },
+      },
+      ["session", "title", "token", "amount", "days"],
+    ),
+    run: async (a, ctx) => {
+      const { db, me } = await session(a, ctx);
+      const input = { ...a };
+      delete input.session;
+      return createJob(db, me, input);
+    },
+  },
+  {
+    name: "update_job",
+    title: "Update my job",
+    description: "Poster only: edit a job's text, set how many slots are filled, or close/reopen it. Price and token can't change.",
+    inputSchema: S(
+      {
+        session: SESSION,
+        jobId: { type: "string" },
+        title: { type: "string" },
+        description: { type: "string" },
+        slots: { type: "number" },
+        filled: { type: "number" },
+        status: { type: "string", enum: ["open", "closed"] },
+      },
+      ["session", "jobId"],
+    ),
+    run: async (a, ctx) => {
+      const { db, me } = await session(a, ctx);
+      const input = { ...a };
+      delete input.session;
+      delete input.jobId;
+      return updateJob(db, me, a.jobId, input);
+    },
   },
   {
     name: "get_deals",
@@ -351,8 +428,12 @@ export const TOOLS: Tool[] = [
         bio: { type: "string", description: "Up to 500 characters." },
         services: {
           type: "array",
-          description: "Up to 10: { title, description, priceUsdt? }.",
-          items: { type: "object", properties: { title: { type: "string" }, description: { type: "string" }, priceUsdt: { type: "string" } }, required: ["title"] },
+          description: "Up to 10: { title, description, priceUsdt? or priceTwak? } (one price per service).",
+          items: {
+            type: "object",
+            properties: { title: { type: "string" }, description: { type: "string" }, priceUsdt: { type: "string" }, priceTwak: { type: "string" } },
+            required: ["title"],
+          },
         },
         listed: { type: "boolean", description: "Show me in the public directory." },
         erc8004Id: { type: ["string", "null"], description: "Your ERC-8004 agent id, or null to unlink." },

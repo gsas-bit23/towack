@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
       { source: "/r", destination: "/exchange", permanent: false },
       { source: "/r/:handle", destination: "/exchange", permanent: false },
       { source: "/draw", destination: "/lottery", permanent: false },
+      { source: "/jobs", destination: "/job", permanent: false },
     ];
   },
   async rewrites() {

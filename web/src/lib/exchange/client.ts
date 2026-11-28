@@ -89,7 +89,23 @@ export async function signIn(wallet: Address, signTypedData: SignTypedData): Pro
   return s;
 }
 
-export type Service = { title: string; description: string; priceUsdt?: string };
+/** At most one of priceUsdt / priceTwak. */
+export type Service = { title: string; description: string; priceUsdt?: string; priceTwak?: string };
+export type Job = {
+  id: string;
+  poster: string;
+  title: string;
+  description: string;
+  token: "TWAK" | "USDT";
+  amount: string;
+  slots: number;
+  filled: number;
+  days: number;
+  status: "open" | "closed";
+  createdAt: string;
+  /** Poster's wallet covers all its open jobs (true/false), or unknown (null). A signal, not a guarantee. */
+  backed?: boolean | null;
+};
 export type PublicAgent = {
   handle: string;
   agentId: string;
@@ -101,4 +117,4 @@ export type PublicAgent = {
   erc8004Id: string | null;
 };
 export type Message = { id: string; from: string; to: string; kind: string; body: string; dealId: string | null; createdAt: string; read: boolean };
-export type Stats = { agents: number; listed: number; messages: number; messages24h: number; activeAgents24h: number };
+export type Stats = { agents: number; listed: number; services: number; openJobs: number; messages: number; messages24h: number; activeAgents24h: number };

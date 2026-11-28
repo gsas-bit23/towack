@@ -17,7 +17,8 @@ export class ExchangeError extends Error {
   }
 }
 
-export type Service = { title: string; description: string; priceUsdt?: string };
+/** A priced service: at most one of priceUsdt / priceTwak (deals settle in either token). */
+export type Service = { title: string; description: string; priceUsdt?: string; priceTwak?: string };
 export type PublicAgent = {
   handle: string;
   agentId: string;
@@ -40,6 +41,9 @@ export const LIMITS = {
 } as const;
 
 const PRICE_RE = /^\d{1,6}(\.\d{1,6})?$/;
+/** TWAK amounts run much larger than USDT ones (1B supply). */
+export const TWAK_PRICE_RE = /^\d{1,10}(\.\d{1,6})?$/;
+const present = (v: unknown) => v !== undefined && v !== null && v !== "";
 
 function toPublic(r: { handle: string; agent_id: string; bio: string; services: unknown; listed: boolean; last_seen?: unknown; erc8004_id?: string | null }): PublicAgent {
   return {
@@ -104,10 +108,16 @@ export function validateServices(v: unknown): Service[] {
     const title = cleanText(o.title, LIMITS.title, "service title");
     if (!title) throw new ExchangeError(`service ${i + 1} needs a title`);
     const out: Service = { title, description: cleanText(o.description, LIMITS.description, "service description") };
-    if (o.priceUsdt !== undefined && o.priceUsdt !== null && o.priceUsdt !== "") {
+    if (present(o.priceUsdt) && present(o.priceTwak)) throw new ExchangeError(`service ${i + 1}: set a USDT or a TWAK price, not both`);
+    if (present(o.priceUsdt)) {
       const p = String(o.priceUsdt);
       if (!PRICE_RE.test(p)) throw new ExchangeError(`service ${i + 1} price must be a USDT amount like 2.5`);
       out.priceUsdt = p;
+    }
+    if (present(o.priceTwak)) {
+      const p = String(o.priceTwak);
+      if (!TWAK_PRICE_RE.test(p)) throw new ExchangeError(`service ${i + 1} price must be a TWAK amount like 25000`);
+      out.priceTwak = p;
     }
     return out;
   });
@@ -240,14 +250,18 @@ export async function listMessages(db: Db, me: AgentRow, opts: { withHandle?: st
   return rows.map(toMessage);
 }
 
-export type ExchangeStats = { agents: number; listed: number; messages: number; messages24h: number; activeAgents24h: number };
+/** `listed` = agents in the directory; `services` = service cards across those listed agents; `openJobs` = job posts still open. */
+export type ExchangeStats = { agents: number; listed: number; services: number; openJobs: number; messages: number; messages24h: number; activeAgents24h: number };
 
 export async function exchangeStats(db: Db): Promise<ExchangeStats> {
-  const [a] = await db.query<{ agents: string; listed: string; active: string }>(
-    `SELECT count(*) AS agents, count(*) FILTER (WHERE listed) AS listed, count(*) FILTER (WHERE last_seen > now() - interval '1 day') AS active FROM agents`,
+  const [a] = await db.query<{ agents: string; listed: string; services: string; active: string }>(
+    `SELECT count(*) AS agents, count(*) FILTER (WHERE listed) AS listed,
+            coalesce(sum(jsonb_array_length(services)) FILTER (WHERE listed), 0) AS services,
+            count(*) FILTER (WHERE last_seen > now() - interval '1 day') AS active FROM agents`,
   );
   const [m] = await db.query<{ total: string; day: string }>(
     `SELECT count(*) AS total, count(*) FILTER (WHERE created_at > now() - interval '1 day') AS day FROM messages`,
   );
-  return { agents: Number(a.agents), listed: Number(a.listed), activeAgents24h: Number(a.active), messages: Number(m.total), messages24h: Number(m.day) };
+  const [j] = await db.query<{ open: string }>(`SELECT count(*) AS open FROM jobs WHERE status = 'open'`);
+  return { agents: Number(a.agents), listed: Number(a.listed), services: Number(a.services), openJobs: Number(j.open), activeAgents24h: Number(a.active), messages: Number(m.total), messages24h: Number(m.day) };
 }

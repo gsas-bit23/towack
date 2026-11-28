@@ -4,6 +4,7 @@ import type { MessageKey } from "@/lib/i18n";
 // prize deck are gone from the site. Their old URLs redirect (next.config.ts).
 export const NAV_LINKS: readonly { href: string; labelKey: MessageKey }[] = [
   { href: "/exchange", labelKey: "nav.exchange" },
+  { href: "/job", labelKey: "nav.jobs" },
   { href: "/mint", labelKey: "nav.genesis" },
   { href: "/lottery", labelKey: "nav.lottery" },
   { href: "/swap", labelKey: "nav.swap" },

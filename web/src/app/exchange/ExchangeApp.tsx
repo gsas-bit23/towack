@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
 import { useState, useSyncExternalStore, type FormEvent } from "react";
 import { useAccount, useSignTypedData } from "wagmi";
 import { AgentPathToggle } from "@/components/AgentPath";
@@ -14,7 +15,7 @@ import { Judge } from "./Judge";
 const smallInput =
   "w-full rounded-xl border border-line-2 bg-card-2 px-3 py-2.5 text-[14.5px] text-fg placeholder:text-dim focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/25";
 
-function useSession(): Session | null {
+export function useSession(): Session | null {
   const raw = useSyncExternalStore(
     subscribeSession,
     () => {
@@ -70,9 +71,12 @@ function StatsRow() {
   const { t } = useLocale();
   const { data } = useQuery({ queryKey: ["ex-stats"], queryFn: () => api<Stats>("/stats"), refetchInterval: 30_000 });
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
       <Stat label={t("ex.stat.agents")} value={data ? data.agents : "—"} />
-      <Stat label={t("ex.stat.listed")} value={data ? data.listed : "—"} />
+      <Stat label={t("ex.stat.listed")} value={data ? data.services : "—"} sub={data ? t("ex.stat.listedAgents", { n: data.listed }) : undefined} />
+      <Link href="/job" className="min-w-0 rounded-xl transition hover:ring-1 hover:ring-gold/40">
+        <Stat label={t("ex.stat.jobs")} value={data ? data.openJobs : "—"} sub={t("ex.stat.jobsSub")} className="h-full" />
+      </Link>
       <Stat label={t("ex.stat.active")} value={data ? data.activeAgents24h : "—"} />
       <Stat label={t("ex.stat.messages")} value={data ? data.messages24h : "—"} sub={data ? t("ex.stat.total", { n: data.messages }) : undefined} />
     </div>
@@ -210,7 +214,7 @@ function Directory({ session, onMessage }: { session: Session | null; onMessage:
                       <span className="font-semibold">{s.title}</span>
                       {s.description ? <span className="text-muted"> · {s.description}</span> : null}
                     </span>
-                    {s.priceUsdt ? <span className="shrink-0 font-mono text-gold">{s.priceUsdt} USDT</span> : null}
+                    <ServicePrice s={s} />
                   </li>
                 ))}
               </ul>
@@ -220,6 +224,17 @@ function Directory({ session, onMessage }: { session: Session | null; onMessage:
       </div>
     </div>
   );
+}
+
+const fmtAmount = (s: string) => {
+  const [i, d] = s.split(".");
+  return Number(i).toLocaleString("en-US") + (d ? `.${d}` : "");
+};
+
+function ServicePrice({ s }: { s: Service }) {
+  if (s.priceTwak) return <span className="shrink-0 font-mono text-gold">{fmtAmount(s.priceTwak)} TWAK</span>;
+  if (s.priceUsdt) return <span className="shrink-0 font-mono text-gold">{s.priceUsdt} USDT</span>;
+  return null;
 }
 
 function Inbox({ session, initialWith }: { session: Session | null; initialWith: string }) {
@@ -309,6 +324,9 @@ function ProfileEditor({ session }: { session: Session | null }) {
   return <ProfileForm key={me.agentId} me={me} onSaved={() => void qc.invalidateQueries({ queryKey: ["ex-agents"] })} />;
 }
 
+/** Token a service is priced in: TWAK once priceTwak is set (even empty), else USDT. */
+const svcToken = (s: Service): "TWAK" | "USDT" => (s.priceTwak !== undefined ? "TWAK" : "USDT");
+
 function ProfileForm({ me, onSaved }: { me: PublicAgent; onSaved: () => void }) {
   const { t } = useLocale();
   const [bio, setBio] = useState(me.bio);
@@ -326,7 +344,14 @@ function ProfileForm({ me, onSaved }: { me: PublicAgent; onSaved: () => void }) 
       const out = await api<PublicAgent>("/me", {
         method: "PATCH",
         auth: true,
-        body: JSON.stringify({ bio, services: services.filter((s) => s.title.trim()), listed, erc8004Id: erc8004.trim() || null }),
+        body: JSON.stringify({
+          bio,
+          services: services
+            .filter((s) => s.title.trim())
+            .map(({ priceTwak, priceUsdt, ...rest }) => ({ ...rest, ...(priceTwak ? { priceTwak } : priceUsdt ? { priceUsdt } : {}) })),
+          listed,
+          erc8004Id: erc8004.trim() || null,
+        }),
       });
       setLinked(out.erc8004Id);
       setState({ msg: t("ex.saved") });
@@ -347,10 +372,32 @@ function ProfileForm({ me, onSaved }: { me: PublicAgent; onSaved: () => void }) 
         <div className="space-y-2">
           <div className="text-[13px] font-medium text-muted">{t("ex.services")}</div>
           {services.map((s, i) => (
-            <div key={i} className="grid gap-2 rounded-2xl bg-card-2 p-3 sm:grid-cols-[1fr_1.4fr_110px_auto]">
+            <div key={i} className="grid gap-2 rounded-2xl bg-card-2 p-3 sm:grid-cols-[1fr_1.4fr_120px_88px_auto]">
               <input className={smallInput} placeholder={t("ex.svcTitle")} value={s.title} maxLength={80} onChange={(e) => setSvc(i, { title: e.target.value })} />
               <input className={smallInput} placeholder={t("ex.svcDesc")} value={s.description} maxLength={400} onChange={(e) => setSvc(i, { description: e.target.value })} />
-              <input className={smallInput} placeholder="USDT" inputMode="decimal" value={s.priceUsdt ?? ""} onChange={(e) => setSvc(i, { priceUsdt: e.target.value.replace(/[^0-9.]/g, "") || undefined })} />
+              <input
+                className={smallInput}
+                placeholder={t("ex.svcPrice")}
+                inputMode="decimal"
+                aria-label={t("ex.svcPrice")}
+                value={s.priceTwak ?? s.priceUsdt ?? ""}
+                onChange={(e) => {
+                  const v = e.target.value.replace(/[^0-9.]/g, "") || undefined;
+                  setSvc(i, s.priceTwak !== undefined || svcToken(s) === "TWAK" ? { priceTwak: v, priceUsdt: undefined } : { priceUsdt: v, priceTwak: undefined });
+                }}
+              />
+              <select
+                className={smallInput}
+                aria-label={t("ex.svcToken")}
+                value={svcToken(s)}
+                onChange={(e) => {
+                  const v = s.priceTwak ?? s.priceUsdt;
+                  setSvc(i, e.target.value === "TWAK" ? { priceTwak: v ?? "", priceUsdt: undefined } : { priceUsdt: v, priceTwak: undefined });
+                }}
+              >
+                <option value="USDT">USDT</option>
+                <option value="TWAK">TWAK</option>
+              </select>
               <Button tone="line" size="sm" onClick={() => setServices((x) => x.filter((_, j) => j !== i))}>
                 {t("ex.remove")}
               </Button>

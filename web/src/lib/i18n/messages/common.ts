@@ -14,6 +14,7 @@ export const common = defineMessages({
   "nav.mint": ["Mint", "铸造"],
   "nav.genesis": ["Genesis", "Genesis"],
   "nav.exchange": ["Exchange", "交易所"],
+  "nav.jobs": ["Jobs", "任务"],
   "nav.draw": ["Draw", "抽奖"],
   "nav.trade": ["Trade", "交易"],
   "nav.swap": ["Swap", "闪兑"],
