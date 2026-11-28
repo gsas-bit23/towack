@@ -21,6 +21,12 @@ describe("production chain lock", () => {
     expect(ADDRESSES[56].drawV2).toBeDefined();
   });
 
+  it("keeps Draw V3 unset until deployed, so /lottery stays on the live DrawV2", async () => {
+    const { ADDRESSES } = await import("./addresses");
+    expect(ADDRESSES[56].drawV3).toBeUndefined();
+    expect(ADDRESSES[56].drawV2).toBe("0xdf4499f5690474F502a774eCF6B93E73f57944C8");
+  });
+
   it("configures wagmi with BSC mainnet only", async () => {
     const { wagmiConfig } = await import("./wagmi");
     expect(wagmiConfig.chains.map((c) => c.id)).toEqual([56]);

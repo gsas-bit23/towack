@@ -33,17 +33,18 @@ import { poolLabel, poolShareText } from "@/lib/prizeText";
 import { useTx } from "@/lib/tx";
 import { useNow } from "@/lib/useNow";
 import { useVrfFee } from "@/lib/vrfFee";
+import { LiveBoothV3 } from "./LiveBoothV3";
 
 const WHEEL_SIZE = 400;
-const E18 = 10n ** 18n;
-const MIN_WEI = BigInt(POOL_MIN_ENTRY) * E18;
+export const E18 = 10n ** 18n;
+export const MIN_WEI = BigInt(POOL_MIN_ENTRY) * E18;
 const DEMO_ENTRY = 1_000n * E18;
 
 type SpinTuple = readonly [`0x${string}`, number, number, bigint, bigint, bigint, bigint, bigint];
 
 // ---------------------------------------------------------------- wheel stage
 
-function PoolWheelStage({
+export function PoolWheelStage({
   status,
   prizeId,
   entry,
@@ -251,9 +252,9 @@ function TreasuryNote() {
     <Panel tone="raised" shadow={false}>
       <Pill tone="gold">{t("lot.poolPill")}</Pill>
       <p className="mt-3 font-medium text-sub">{t("lot.funded", { seed: POOL_INTENDED_SEED })}</p>
-      {addresses.drawV2 ? (
+      {addresses.drawV3 ?? addresses.drawV2 ? (
         <p className="mt-3 break-all text-sm font-medium text-sub">
-          {t("lot.contract")} <AddressLink address={addresses.drawV2} />
+          {t("lot.contract")} <AddressLink address={(addresses.drawV3 ?? addresses.drawV2)!} />
         </p>
       ) : null}
     </Panel>
@@ -262,7 +263,7 @@ function TreasuryNote() {
 
 // ---------------------------------------------------------------- live booth
 
-function parseAmount(v: string): bigint | undefined {
+export function parseAmount(v: string): bigint | undefined {
   try {
     return v.trim() ? parseEther(v.trim() as `${number}`) : undefined;
   } catch {
@@ -270,7 +271,7 @@ function parseAmount(v: string): bigint | undefined {
   }
 }
 
-function PoolStat({ label, value, sub }: { label: string; value: ReactNode; sub?: ReactNode }) {
+export function PoolStat({ label, value, sub }: { label: string; value: ReactNode; sub?: ReactNode }) {
   return (
     <div className="min-w-0 rounded-2xl border border-line bg-card-2 px-3 py-2.5 sm:px-4 sm:py-3">
       <div className="text-[11px] font-semibold uppercase tracking-[.15em] text-muted">{label}</div>
@@ -535,7 +536,9 @@ export function LotteryBooth() {
   const demo = usePoolDemo();
   const [amount, setAmount] = useState("");
   const { t } = useLocale();
-  const live = has("drawV2");
+  // Draw V3 (free randomness) takes over only once its address is configured; until then the live DrawV2 booth.
+  const v3 = has("drawV3");
+  const live = v3 || has("drawV2");
 
   return (
     <div className="grid grid-cols-12 gap-x-0 gap-y-8 lg:gap-x-8 [&>*]:min-w-0">
@@ -545,13 +548,21 @@ export function LotteryBooth() {
             <h2 className="font-display text-[26px] font-semibold sm:text-[28px]">{t("lot.wheel")}</h2>
           </div>
           <div className="mt-3">
-            <VrfSource consumer={addresses.drawV2} />
+            {v3 ? (
+              <Pill tone="neutral" className="border border-line text-xs">
+                {t("lot3.source")}
+              </Pill>
+            ) : (
+              <VrfSource consumer={addresses.drawV2} />
+            )}
           </div>
           <div className="mt-4">
             {demo.active ? (
               <div data-pool-wheel>
                 <DemoWheel />
               </div>
+            ) : v3 ? (
+              <LiveBoothV3 amount={amount} setAmount={setAmount} />
             ) : live ? (
               <LiveBooth amount={amount} setAmount={setAmount} />
             ) : (

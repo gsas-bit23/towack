@@ -5,6 +5,7 @@ export { towackRouterAbi } from "./TowackRouter";
 export { rebateDistributorAbi } from "./RebateDistributor";
 export { teamVestingAbi } from "./TeamVesting";
 export { drawV2Abi } from "./DrawV2";
+export { towackDrawV3Abi } from "./TowackDrawV3";
 export { agentIdAbi } from "./IAgentId";
 export { pancakeRouterAbi } from "./IPancakeRouter02";
 export { agentDealsAbi } from "./AgentDeals";

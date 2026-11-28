@@ -9,6 +9,7 @@ export const CONTRACT_KEYS = [
   "rebateDistributor",
   "teamVesting",
   "drawV2", // DrawV2 instant pool wheel (live: VRF v2.5 wrapper, holds the ~70M, = Launch.drawV2Treasury())
+  "drawV3", // TowackDrawV3 free commit-reveal pool wheel (no VRF). EMPTY until deployed: /lottery keeps using drawV2 until set
   "drawV2Legacy", // old skeleton DrawV2 from the superseded mock-VRF stack (history only)
   "timelock",
   "wbnb",
@@ -53,6 +54,7 @@ const ENV_OVERRIDES: Record<56, Partial<Record<ContractKey, string | undefined>>
     rebateDistributor: process.env.NEXT_PUBLIC_TOWACK_56_REBATE_DISTRIBUTOR,
     teamVesting: process.env.NEXT_PUBLIC_TOWACK_56_TEAM_VESTING,
     drawV2: process.env.NEXT_PUBLIC_TOWACK_56_DRAW_V2,
+    drawV3: process.env.NEXT_PUBLIC_TOWACK_56_DRAW_V3,
     drawV2Legacy: process.env.NEXT_PUBLIC_TOWACK_56_DRAW_V2_LEGACY,
     timelock: process.env.NEXT_PUBLIC_TOWACK_56_TIMELOCK,
     genesis: process.env.NEXT_PUBLIC_TOWACK_56_GENESIS,
