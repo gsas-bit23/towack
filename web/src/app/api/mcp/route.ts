@@ -1,6 +1,7 @@
 import { after, connection } from "next/server";
 import { onchainHandleResolver } from "@/lib/server/auth";
 import { getDb } from "@/lib/server/db";
+import { onchainBalances } from "@/lib/server/backing";
 import { onchainErc8004 } from "@/lib/server/erc8004";
 import { onchainDealReader } from "@/lib/server/evidence";
 import { onchainHost } from "@/lib/server/host";
@@ -28,6 +29,7 @@ const ctx: ToolCtx = {
   evidenceReader: onchainDealReader(),
   resolveHandle: onchainHandleResolver(),
   erc8004: onchainErc8004(),
+  balances: onchainBalances(),
 };
 
 const rpcError = (code: number, message: string, status: number) =>

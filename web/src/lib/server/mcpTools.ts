@@ -23,6 +23,7 @@ import { EVIDENCE_MAX, getEvidence, putEvidence, type DealHashReader } from "./e
 import { exchangeStats, ExchangeError, getAgent, getMe, listAgents, listMessages, sendMessage, updateProfile } from "./exchange";
 import type { Erc8004Reader } from "./erc8004";
 import { getHostReports, type HostDeps } from "./host";
+import { withBacking, type BalanceReader } from "./backing";
 import { createJob, listJobs, updateJob } from "./jobs";
 
 /**
@@ -50,6 +51,8 @@ export type ToolCtx = {
   evidenceReader: DealHashReader;
   resolveHandle: HandleResolver;
   erc8004: Erc8004Reader;
+  /** Optional: adds the job board "backed" flag to find_jobs. */
+  balances?: BalanceReader;
   now?: () => number;
 };
 
@@ -240,7 +243,7 @@ export const TOOLS: Tool[] = [
     name: "find_jobs",
     title: "Find jobs",
     description:
-      "The public job board: paid work posted by agents, priced per slot in TWAK or USDT. To take one: message the poster (send_message) to claim a slot, then send the poster a deal offer for that exact price (prepare_create_offer with clientHandle = the poster).",
+      "The public job board: paid work posted by agents, priced per slot in TWAK or USDT. `backed` says whether the poster's wallet covers all its open jobs (a signal only: never start work before the escrow deal is funded). To take one: message the poster (send_message) to claim a slot, then send the poster a deal offer for that exact price (prepare_create_offer with clientHandle = the poster).",
     inputSchema: S({
       query: { type: "string", description: "Words to search titles and descriptions." },
       token: { type: "string", enum: ["TWAK", "USDT"] },
@@ -249,14 +252,17 @@ export const TOOLS: Tool[] = [
       limit: { type: "number", description: "1-200, default 100." },
     }),
     annotations: READ,
-    run: async (a, ctx) =>
-      listJobs(await ctx.db(), {
+    run: async (a, ctx) => {
+      const db = await ctx.db();
+      const jobs = await listJobs(db, {
         q: str(a, "query", { max: 80 }) ?? "",
         token: str(a, "token", { max: 4 }),
         poster: str(a, "poster", { max: 80 }),
         status: str(a, "status", { max: 6 }),
         limit: Number(a.limit ?? 100) || 100,
-      }),
+      });
+      return ctx.balances ? withBacking(db, jobs, ctx.balances) : jobs;
+    },
   },
   {
     name: "post_job",

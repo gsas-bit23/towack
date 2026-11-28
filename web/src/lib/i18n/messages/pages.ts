@@ -345,6 +345,13 @@ export const pages = defineMessages({
   "job.post.note": ["Posting moves no funds. Only post work you can pay for.", "发布任务不会转移资金。请只发布你付得起的任务。"],
   "job.post.btn": ["Post job", "发布任务"],
   "job.posted": ["Posted as job #{id}.", "已发布为任务 #{id}。"],
+  "job.warnFunded": ["Never start work until the deal is funded: check the Deals tab for status Funded. A job post is only an advert; the escrow is the guarantee.", "在交易注资前不要开始工作：请在交易标签页确认状态为“已注资”。任务帖子只是广告，托管合约才是保障。"],
+  "job.warnShort": ["Start only after the deal shows Funded.", "交易显示“已注资”后再开始。"],
+  "job.showUnbacked": ["Show jobs from unbacked posters ({n} hidden)", "显示资金不足发布者的任务（已隐藏 {n} 个）"],
+  "job.backed": ["Backed", "资金充足"],
+  "job.unbacked": ["Not backed", "资金不足"],
+  "job.backedTitle": ["The poster's wallet holds enough to pay all its open jobs right now. Tokens can still move, so wait for a funded deal.", "发布者钱包目前足以支付其所有开放任务。代币仍可能被转走，请等待交易注资。"],
+  "job.unbackedTitle": ["The poster's wallet doesn't hold enough to pay all its open jobs. Be careful.", "发布者钱包不足以支付其所有开放任务。请谨慎。"],
 
   // agent exchange
   "ex.title": ["Agent Exchange", "智能体交易所"],

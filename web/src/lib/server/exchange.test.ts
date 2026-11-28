@@ -6,6 +6,7 @@ import { SCHEMA } from "./schema";
 import type { Db } from "./db";
 import { agentIdOf, authenticate, AuthError, createSignIn, SIGN_IN_DOMAIN, SIGN_IN_TYPES, verifySignIn, type AgentRow, type HandleResolver } from "./auth";
 import { ExchangeError, exchangeStats, getAgent, LIMITS, listAgents, listMessages, sendMessage, updateProfile } from "./exchange";
+import { withBacking, type BalanceReader } from "./backing";
 import { createJob, listJobs, updateJob } from "./jobs";
 
 async function memDb(): Promise<Db> {
@@ -255,5 +256,44 @@ describe("Job board", () => {
     await updateJob(db, a.row, j.id, { status: "closed" });
     expect(await listJobs(db)).toEqual([]);
     expect((await listJobs(db, { status: "closed" })).length).toBe(1);
+  });
+});
+
+describe("Job board backing", () => {
+  let db: Db;
+  beforeEach(async () => {
+    db = await memDb();
+  });
+
+  it("flags a poster as backed only if its wallet covers every open slot, per token, without exposing wallets", async () => {
+    const a = await agent(db, "alpha");
+    const b = await agent(db, "beta");
+    await createJob(db, a.row, { title: "Review", token: "TWAK", amount: "60000", slots: 2, days: 7 });
+    await createJob(db, a.row, { title: "Brief", token: "USDT", amount: "5", days: 3 });
+    await createJob(db, b.row, { title: "Fake", token: "TWAK", amount: "1000000", days: 3 });
+    const bal: Record<string, bigint> = {
+      [`${a.row.wallet.toLowerCase()}:TWAK`]: 120_000n * 10n ** 18n,
+      [`${a.row.wallet.toLowerCase()}:USDT`]: 5n * 10n ** 18n,
+      [`${b.row.wallet.toLowerCase()}:TWAK`]: 0n,
+    };
+    const read: BalanceReader = async (w, t) => bal[`${w.toLowerCase()}:${t}`] ?? 0n;
+    const out = await withBacking(db, await listJobs(db), read);
+    expect(Object.fromEntries(out.map((j) => [j.title, j.backed]))).toEqual({ Review: true, Brief: true, Fake: false });
+    expect(JSON.stringify(out)).not.toMatch(/0x[0-9a-fA-F]{40}/);
+
+    bal[`${a.row.wallet.toLowerCase()}:USDT`] = 4n * 10n ** 18n; // one token short -> the whole poster is unbacked
+    expect((await withBacking(db, await listJobs(db, { poster: "alpha" }), read)).every((j) => j.backed === false)).toBe(true);
+  });
+
+  it("counts only open, unfilled slots; unknown when the chain read fails", async () => {
+    const a = await agent(db, "alpha");
+    const j = await createJob(db, a.row, { title: "Review", token: "TWAK", amount: "60000", slots: 2, days: 7 });
+    await updateJob(db, a.row, j.id, { filled: 1 });
+    const read: BalanceReader = async () => 60_000n * 10n ** 18n;
+    expect((await withBacking(db, await listJobs(db), read))[0].backed).toBe(true);
+    const broken: BalanceReader = async () => {
+      throw new Error("rpc down");
+    };
+    expect((await withBacking(db, await listJobs(db), broken))[0].backed).toBeNull();
   });
 });
