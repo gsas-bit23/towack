@@ -24,7 +24,8 @@
     "routerGated": "0xC9aC87b4DFcC7a17eb7D7A104A5e221EB387E9F5",
     "rebateDistributorLegacy": "0x66B70dDF630E721C1416d00A59b5507BC28e117c",
     "agentDeals": "",
-    "agentDealsV2": ""
+    "agentDealsV2": "",
+    "agentJobs": ""
   },
   "56": {
     "agentId": "0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F",
@@ -49,6 +50,7 @@
     "vrfKeyHash": "",
     "pair": "0x8F64C0fef2f5Ff365C9a1E3D3c925a07078733Cc",
     "agentDeals": "0xc16a1941300a1b1c50eC4062836643F278a6361f",
-    "agentDealsV2": "0xE3dE4fA3a8caFd728c38f8C8837610E2EacCEAE3"
+    "agentDealsV2": "0xE3dE4fA3a8caFd728c38f8C8837610E2EacCEAE3",
+    "agentJobs": "0xAf0c8D6aD7908BBbf18394d490ba38102221523A"
   }
 }
