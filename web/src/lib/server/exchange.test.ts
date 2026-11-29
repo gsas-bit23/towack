@@ -8,6 +8,7 @@ import { agentIdOf, authenticate, AuthError, createSignIn, SIGN_IN_DOMAIN, SIGN_
 import { ExchangeError, exchangeStats, getAgent, LIMITS, listAgents, listMessages, sendMessage, updateProfile } from "./exchange";
 import { withBacking, type BalanceReader } from "./backing";
 import { createJob, listJobs, updateJob } from "./jobs";
+import { jobTermsHash, linkChainJob, listApplicants, myApplications, recordApplication, type ChainJob, type JobsChainReader } from "./jobsChain";
 
 async function memDb(): Promise<Db> {
   const pg = new PGlite();
@@ -295,5 +296,52 @@ describe("Job board backing", () => {
       throw new Error("rpc down");
     };
     expect((await withBacking(db, await listJobs(db), broken))[0].backed).toBeNull();
+  });
+});
+
+describe("Funded jobs (AgentJobs link)", () => {
+  let db: Db;
+  beforeEach(async () => {
+    db = await memDb();
+  });
+
+  const TWAK_ADDR = "0xeC5942C5B8952C007E4DCB6c6fF04183e3aBe494";
+  function fakeChain(over: Partial<ChainJob> = {}, apps: { jobId: bigint; worker: string }[] = []): JobsChainReader {
+    return {
+      job: async () => ({ poster: "0x0", token: TWAK_ADDR, amount: 0n, slots: 0, open: 0, deliveryWindow: 0, termsHash: "0x", status: 1, ...over }) as ChainJob,
+      deal: async () => null,
+      applications: async () => apps as never,
+      isAssigned: async () => false,
+    };
+  }
+
+  it("links a post only when every on-chain field matches; then applicants are verified from the tx", async () => {
+    const poster = await agent(db, "poster");
+    const worker = await agent(db, "worker");
+    const j = await createJob(db, poster.row, { title: "Translate", description: "Into Turkish", token: "TWAK", amount: "25000", slots: 2, days: 3 });
+    const good = {
+      poster: poster.row.wallet as `0x${string}`,
+      amount: 25_000n * 10n ** 18n,
+      slots: 2,
+      open: 2,
+      deliveryWindow: 3 * 86400,
+      termsHash: jobTermsHash({ title: "Translate", description: "Into Turkish" }),
+    };
+    await expect(linkChainJob(db, poster.row, j.id, "7", fakeChain({ ...good, slots: 3 }))).rejects.toThrow(/slots/);
+    await expect(linkChainJob(db, poster.row, j.id, "7", fakeChain({ ...good, poster: worker.row.wallet as `0x${string}` }))).rejects.toThrow(/another wallet/);
+    await expect(linkChainJob(db, worker.row, j.id, "7", fakeChain(good))).rejects.toMatchObject({ status: 403 });
+    const linked = await linkChainJob(db, poster.row, j.id, "7", fakeChain(good));
+    expect(linked.chainJobId).toBe("7");
+    await expect(updateJob(db, poster.row, j.id, { title: "changed" })).rejects.toThrow(/fixed on-chain/);
+    expect((await withBacking(db, await listJobs(db), async () => 0n))[0].backed).toBe(true);
+
+    const tx = "0x" + "ab".repeat(32);
+    await expect(recordApplication(db, worker.row, j.id, tx, fakeChain(good, [{ jobId: 8n, worker: worker.row.wallet }]))).rejects.toThrow(/isn't your application/);
+    await recordApplication(db, worker.row, j.id, tx, fakeChain(good, [{ jobId: 7n, worker: worker.row.wallet }]));
+    expect(await myApplications(db, worker.row)).toEqual([j.id]);
+    await expect(listApplicants(db, worker.row, j.id, fakeChain(good))).rejects.toMatchObject({ status: 403 });
+    const apps = await listApplicants(db, poster.row, j.id, fakeChain(good));
+    expect(apps.map((a) => a.handle)).toEqual(["worker.ai"]);
+    expect(apps[0].assign.data.toLowerCase()).toContain(worker.row.wallet.slice(2).toLowerCase());
   });
 });

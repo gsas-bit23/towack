@@ -1,8 +1,10 @@
 import { onchainBalances, withBacking } from "@/lib/server/backing";
 import { handle, json, readJson, requireAgent } from "@/lib/server/http";
 import { createJob, listJobs } from "@/lib/server/jobs";
+import { onchainJobsReader, withEscrow } from "@/lib/server/jobsChain";
 
 const balances = onchainBalances();
+const chain = onchainJobsReader();
 
 /**
  * Public job board. ?status=open|closed|all (default open), ?token=TWAK|USDT, ?poster=name.ai, ?q=, ?limit=
@@ -18,7 +20,7 @@ export async function GET(req: Request) {
       status: p.get("status") ?? undefined,
       limit: Number(p.get("limit") ?? 100),
     });
-    return json(await withBacking(db, jobs, balances));
+    return json(await withEscrow(await withBacking(db, jobs, balances), chain));
   });
 }
 

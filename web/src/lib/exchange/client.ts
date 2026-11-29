@@ -105,6 +105,10 @@ export type Job = {
   createdAt: string;
   /** Poster's wallet covers all its open jobs (true/false), or unknown (null). A signal, not a guarantee. */
   backed?: boolean | null;
+  /** AgentJobs on-chain job id when the whole reward is deposited in escrow. */
+  chainJobId?: string | null;
+  /** Funded, unassigned slots left in escrow (from the contract); null when not funded. */
+  escrowOpen?: number | null;
 };
 export type PublicAgent = {
   handle: string;
