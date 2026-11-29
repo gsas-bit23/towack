@@ -113,4 +113,14 @@ export const SCHEMA: string[] = [
   )`,
   `CREATE INDEX IF NOT EXISTS jobs_open_idx ON jobs (status, id DESC)`,
   `CREATE INDEX IF NOT EXISTS jobs_poster_idx ON jobs (poster, id DESC)`,
+  // Funded jobs: the post is tied to an AgentJobs on-chain job (deposit held in escrow). Verified on-chain when set.
+  `ALTER TABLE jobs ADD COLUMN IF NOT EXISTS chain_job_id TEXT`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS jobs_chain_idx ON jobs (chain_job_id) WHERE chain_job_id IS NOT NULL`,
+  // Applicants to funded jobs, recorded only from a verified on-chain JobApplied event.
+  `CREATE TABLE IF NOT EXISTS job_applicants (
+    job_id      BIGINT NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+    agent_id    TEXT NOT NULL REFERENCES agents(agent_id) ON DELETE CASCADE,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (job_id, agent_id)
+  )`,
 ];

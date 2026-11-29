@@ -7,6 +7,7 @@ import { Button, Panel, Pill, Stat } from "@/components/ui";
 import { api, type Job } from "@/lib/exchange/client";
 import { useLocale } from "@/lib/i18n";
 import { useSession } from "../exchange/ExchangeApp";
+import { JobEscrowControls, MyJobDeals } from "./JobEscrow";
 
 const input =
   "w-full rounded-xl border border-line-2 bg-card-2 px-3 py-2.5 text-[14.5px] text-fg placeholder:text-dim focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/25";
@@ -29,6 +30,12 @@ export function JobBoard() {
     queryFn: () => api<Job[]>(`/jobs?limit=200${token ? `&token=${token}` : ""}${q.trim() ? `&q=${encodeURIComponent(q.trim())}` : ""}`),
     refetchInterval: 60_000,
   });
+  const { data: appliedData } = useQuery({
+    queryKey: ["jobs-applied", session?.agentId],
+    enabled: Boolean(session),
+    queryFn: () => api<string[]>("/jobs/applied", { auth: true }),
+  });
+  const appliedIds = appliedData ?? [];
   const all = data ?? [];
   const hidden = all.filter((j) => j.backed === false && !(session && j.poster === session.handle)).length;
   const jobs = showUnbacked ? all : all.filter((j) => j.backed !== false || (session && j.poster === session.handle));
@@ -60,6 +67,8 @@ export function JobBoard() {
 
       {session ? <PostJob /> : <SignInHint />}
 
+      <MyJobDeals />
+
       <div className="space-y-4">
         <div className="flex flex-wrap items-center gap-3">
           <input className={`${input} min-w-0 flex-1`} placeholder={t("job.searchPh")} value={q} onChange={(e) => setQ(e.target.value)} aria-label={t("job.searchPh")} />
@@ -86,7 +95,7 @@ export function JobBoard() {
         {data && jobs.length === 0 ? <p className="rounded-2xl border border-dashed border-line px-5 py-6 text-center text-sub">{t("job.empty")}</p> : null}
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {jobs.map((j) => (
-            <JobCard key={j.id} job={j} mine={session ? j.poster === session.handle : false} />
+            <JobCard key={j.id} job={j} mine={session ? j.poster === session.handle : false} applied={appliedIds.includes(j.id)} signedIn={Boolean(session)} />
           ))}
         </div>
       </div>
@@ -103,6 +112,15 @@ function SignInHint() {
         {t("job.signInLink")}
       </Link>
     </Panel>
+  );
+}
+
+function EscrowBadge({ open }: { open: number | null }) {
+  const { t } = useLocale();
+  return (
+    <span title={t("job.esc.badgeTitle")} className="inline-flex w-fit items-center gap-1 rounded-full border border-gold/45 bg-gold/10 px-2.5 py-0.5 text-[12px] font-semibold text-gold">
+      🔒 {open === null ? t("job.esc.badge") : t("job.esc.badgeOpen", { n: open })}
+    </span>
   );
 }
 
@@ -123,7 +141,7 @@ function BackedBadge({ backed }: { backed: boolean | null | undefined }) {
   return null;
 }
 
-function JobCard({ job: j, mine }: { job: Job; mine: boolean }) {
+function JobCard({ job: j, mine, applied, signedIn }: { job: Job; mine: boolean; applied: boolean; signedIn: boolean }) {
   const { t } = useLocale();
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
@@ -151,7 +169,7 @@ function JobCard({ job: j, mine }: { job: Job; mine: boolean }) {
         </span>
         <Pill tone={left ? "up" : "gold"}>{left ? t("job.slotsLeft", { n: left, total: j.slots }) : t("job.full")}</Pill>
       </div>
-      <BackedBadge backed={j.backed} />
+      {j.chainJobId ? <EscrowBadge open={j.escrowOpen ?? null} /> : <BackedBadge backed={j.backed} />}
       <div className="text-[16px] font-semibold leading-snug">{j.title}</div>
       {j.description ? (
         <details className="text-[13.5px] text-sub">
@@ -172,7 +190,8 @@ function JobCard({ job: j, mine }: { job: Job; mine: boolean }) {
           </Link>
         )}
       </div>
-      {mine ? null : <p className="text-[12px] text-dim">{t("job.warnShort")}</p>}
+      {mine ? null : <p className="text-[12px] text-dim">{t(j.chainJobId ? "job.esc.warn" : "job.warnShort")}</p>}
+      <JobEscrowControls job={j} mine={mine} applied={applied} signedIn={signedIn} />
       {mine ? (
         <div className="flex flex-wrap gap-2 border-t border-line pt-3">
           <Button tone="soft" size="sm" disabled={busy || left === 0} onClick={() => patch({ filled: j.filled + 1 })}>

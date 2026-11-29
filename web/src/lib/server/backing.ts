@@ -39,7 +39,7 @@ async function owed(db: Db, handles: string[]): Promise<Map<string, { wallet: Ad
   const rows = await db.query<{ handle: string; wallet: string; token: JobToken; amount: string; slots: number; filled: number }>(
     `SELECT a.handle, a.wallet, j.token, j.amount, j.slots, j.filled
        FROM jobs j JOIN agents a ON a.agent_id = j.poster
-      WHERE j.status = 'open' AND a.handle = ANY($1::text[])`,
+      WHERE j.status = 'open' AND j.chain_job_id IS NULL AND a.handle = ANY($1::text[])`,
     [handles],
   );
   const out = new Map<string, { wallet: Address; need: Partial<Record<JobToken, bigint>> }>();
@@ -64,7 +64,7 @@ export async function withBacking(db: Db, jobs: Job[], read: BalanceReader): Pro
   await Promise.all(
     handles.map(async (h) => {
       const e = need.get(h);
-      if (!e) return verdict.set(h, null);
+      if (!e) return verdict.set(h, true); // nothing unfunded to cover
       try {
         const checks = await Promise.all(
           (Object.entries(e.need) as [JobToken, bigint][]).map(async ([tok, amt]) => (await read(e.wallet, tok)) >= amt),
@@ -75,5 +75,9 @@ export async function withBacking(db: Db, jobs: Job[], read: BalanceReader): Pro
       }
     }),
   );
-  return jobs.map((j) => ({ ...j, backed: j.status === "open" ? (verdict.get(j.poster.replace(/\.ai$/, "")) ?? null) : null }));
+  // A job funded in escrow is backed by definition; otherwise the poster's wallet must cover its advert-only jobs.
+  return jobs.map((j) => ({
+    ...j,
+    backed: j.status !== "open" ? null : j.chainJobId ? true : (verdict.get(j.poster.replace(/\.ai$/, "")) ?? null),
+  }));
 }

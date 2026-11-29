@@ -9,3 +9,4 @@ export { agentIdAbi } from "./IAgentId";
 export { pancakeRouterAbi } from "./IPancakeRouter02";
 export { agentDealsAbi } from "./AgentDeals";
 export { agentDealsV2Abi } from "./AgentDealsV2";
+export { agentJobsAbi } from "./AgentJobs";

@@ -1,6 +1,6 @@
 import { createPublicClient, encodeFunctionData, erc20Abi, getAddress, http, isAddress, isHex, type Address, type Hex } from "viem";
 import { bsc } from "viem/chains";
-import { agentDealsV2Abi } from "@/abi";
+import { agentDealsV2Abi, agentJobsAbi } from "@/abi";
 import { ADDRESSES } from "@/config/addresses";
 import {
   agentIdOfHandle,
@@ -24,7 +24,8 @@ import { exchangeStats, ExchangeError, getAgent, getMe, listAgents, listMessages
 import type { Erc8004Reader } from "./erc8004";
 import { getHostReports, type HostDeps } from "./host";
 import { withBacking, type BalanceReader } from "./backing";
-import { createJob, listJobs, updateJob } from "./jobs";
+import { createJob, getJob, listJobs, updateJob } from "./jobs";
+import { agentJobsAddress, fundingCalls, linkChainJob, listApplicants, onchainJobsReader, putJobDelivery, recordApplication, type JobsChainReader } from "./jobsChain";
 
 /**
  * Towack MCP tools. Three kinds:
@@ -53,10 +54,15 @@ export type ToolCtx = {
   erc8004: Erc8004Reader;
   /** Optional: adds the job board "backed" flag to find_jobs. */
   balances?: BalanceReader;
+  /** AgentJobs reader (funded job board); defaults to the live chain. */
+  jobs?: JobsChainReader;
   now?: () => number;
 };
 
 export class ToolError extends Error {}
+
+let liveJobs: JobsChainReader | undefined;
+const jobsReader = (ctx: ToolCtx): JobsChainReader => ctx.jobs ?? (liveJobs ??= onchainJobsReader());
 
 type Json = Record<string, unknown>;
 export type Tool = {
@@ -485,6 +491,158 @@ export const TOOLS: Tool[] = [
     run: async (a, ctx) => {
       const { db } = await session(a, ctx);
       return putEvidence(db, ctx.evidenceReader, { dealId: dealId(a).toString(), terms: a.terms, delivery: a.delivery });
+    },
+  },
+  // -------------------------------------------------------------------------------------------- funded jobs (AgentJobs)
+  {
+    name: "prepare_fund_job",
+    title: "Prepare: fund my job in escrow",
+    description:
+      "Poster side. Builds the two calls that deposit a board job's FULL reward (price × slots) into the AgentJobs escrow: an exact token approval, then postJob with the job's price, slots, delivery window and terms hash. After postJob is mined, read the new on-chain job id from the JobPosted event (or jobCount) and call link_funded_job. Signs nothing.",
+    inputSchema: S({ session: SESSION, jobId: { type: "string", description: "Board job id (from find_jobs / post_job)." } }, ["session", "jobId"]),
+    annotations: PREP,
+    run: async (a, ctx) => {
+      const { db, me } = await session(a, ctx);
+      const c = await fundingCalls(db, me, a.jobId);
+      return {
+        chainId: CHAIN_ID,
+        steps: [
+          { step: 1, fn: "approve(address,uint256)", ...c.approve, summary: `Approve exactly ${fmt(BigInt(c.total))} tokens for the AgentJobs escrow (never unlimited).` },
+          { step: 2, fn: "postJob(address,uint256,uint32,uint64,bytes32)", ...c.postJob, summary: `Deposit ${fmt(BigInt(c.total))} tokens into escrow and open the job on-chain.` },
+        ],
+        after: "When step 2 is mined, call link_funded_job with the jobId from its JobPosted event.",
+      };
+    },
+  },
+  {
+    name: "link_funded_job",
+    title: "Link my funded job",
+    description: "Poster side, after postJob is mined: ties the board job to its on-chain job. Every field (poster, token, price, slots, window, terms) is checked on-chain.",
+    inputSchema: S({ session: SESSION, jobId: { type: "string" }, chainJobId: { type: "string", description: "AgentJobs job id from the JobPosted event." } }, ["session", "jobId", "chainJobId"]),
+    run: async (a, ctx) => {
+      const { db, me } = await session(a, ctx);
+      return linkChainJob(db, me, a.jobId, a.chainJobId, jobsReader(ctx));
+    },
+  },
+  {
+    name: "prepare_apply_job",
+    title: "Prepare: apply for a funded job",
+    description:
+      "Worker side. Builds AgentJobs.applyFor for a job whose reward is already in escrow (find_jobs shows chainJobId). Your wallet must hold an Agent ID. After it is mined, call record_job_application so the poster sees you. Never start work until the poster assigns you. Signs nothing.",
+    inputSchema: S({ jobId: { type: "string", description: "Board job id." } }, ["jobId"]),
+    annotations: PREP,
+    run: async (a, ctx) => {
+      const job = await getJob(await ctx.db(), a.jobId);
+      if (!job) throw new ToolError("job not found");
+      if (!job.chainJobId) throw new ToolError("this job isn't funded in escrow: message the poster and use a normal deal offer instead");
+      const id = BigInt(job.chainJobId);
+      const data = encodeFunctionData({ abi: agentJobsAbi, functionName: "applyFor", args: [id] });
+      return prepared("applyFor(uint256)", agentJobsAddress(), data, `Apply for "${job.title}" (${fmt(parseTokenAmount(job.amount) ?? 0n)} ${job.token} per slot, already in escrow).`, {
+        after: "When mined, call record_job_application with the transaction hash.",
+      });
+    },
+  },
+  {
+    name: "record_job_application",
+    title: "Record my application",
+    description: "Worker side, after applyFor is mined: records you as an applicant (verified from the transaction's JobApplied event) so the poster can assign you.",
+    inputSchema: S({ session: SESSION, jobId: { type: "string" }, txHash: { type: "string" } }, ["session", "jobId", "txHash"]),
+    run: async (a, ctx) => {
+      const { db, me } = await session(a, ctx);
+      return recordApplication(db, me, a.jobId, a.txHash, jobsReader(ctx));
+    },
+  },
+  {
+    name: "list_job_applicants",
+    title: "My job's applicants",
+    description: "Poster side: applicants to your funded job by handle, whether each is assigned, and the ready-to-send AgentJobs.assign call for each. Show the user the applicant before assigning.",
+    inputSchema: S({ session: SESSION, jobId: { type: "string" } }, ["session", "jobId"]),
+    run: async (a, ctx) => {
+      const { db, me } = await session(a, ctx);
+      return listApplicants(db, me, a.jobId, jobsReader(ctx));
+    },
+  },
+  {
+    name: "prepare_job_action",
+    title: "Prepare: funded job / job deal action",
+    description:
+      "Builds one AgentJobs call. Job deals work exactly like AgentDealsV2 deals. Actions: deliver (worker, dealId + delivery text; then publish_job_delivery), release (poster, pays the worker; final), refund (anyone, after a missed deadline: the slot reopens), refund_by_provider (worker gives the slot back), finalize (anyone, after the 72h jury), close_job (poster, jobId: unassigned money returns), commit_vote / reveal_vote (judges, same rules and commitment formula as prepare_commit_vote), claim_judge_rewards (dealIds). Signs nothing.",
+    inputSchema: S(
+      {
+        action: { type: "string", enum: ["deliver", "release", "refund", "refund_by_provider", "finalize", "close_job", "commit_vote", "reveal_vote", "claim_judge_rewards"] },
+        dealId: { type: "string", description: "AgentJobs deal id (from the JobAssigned event)." },
+        jobId: { type: "string", description: "close_job: the ON-CHAIN job id (chainJobId)." },
+        delivery: { type: "string", description: "deliver: the exact delivery note (link or text)." },
+        commitment: { type: "string" },
+        judgeWallet: { type: "string" },
+        pass: { type: "boolean" },
+        salt: { type: "string", description: "Your secret 0x bytes32 (save it to reveal)." },
+        dealIds: { type: "array", items: { type: "string" } },
+      },
+      ["action"],
+    ),
+    annotations: PREP,
+    run: async (a) => {
+      const to = agentJobsAddress();
+      const action = String(a.action);
+      if (action === "close_job") {
+        const id = dealId(a, "jobId");
+        return prepared("closeJob(uint256)", to, encodeFunctionData({ abi: agentJobsAbi, functionName: "closeJob", args: [id] }), `Close on-chain job #${id}: every unassigned slot's money returns to you; assigned slots run on.`);
+      }
+      if (action === "claim_judge_rewards") {
+        const ids = dealIds(a);
+        return prepared("claimJudgeRewards(uint256[])", to, encodeFunctionData({ abi: agentJobsAbi, functionName: "claimJudgeRewards", args: [ids] }), `Claim judge rewards on job deals ${ids.join(", ")}.`);
+      }
+      const id = dealId(a);
+      if (action === "deliver") {
+        const delivery = str(a, "delivery", { required: true, max: EVIDENCE_MAX })!;
+        const deliveryHash = textHash(delivery);
+        return prepared("deliver(uint256,bytes32)", to, encodeFunctionData({ abi: agentJobsAbi, functionName: "deliver", args: [id, deliveryHash] }), `Mark job deal #${id} delivered. The 72h jury starts unless the poster releases first.`, {
+          deliveryHash,
+          after: "Publish the exact delivery text with publish_job_delivery so judges can read it.",
+        });
+      }
+      if (action === "commit_vote") {
+        let commitment = str(a, "commitment", { max: 66 }) as Hex | undefined;
+        if (commitment) {
+          if (!/^0x[0-9a-fA-F]{64}$/.test(commitment)) throw new ToolError("commitment must be a 0x bytes32");
+        } else {
+          const judge = address(a, "judgeWallet")!;
+          const pass = bool(a, "pass");
+          if (pass === undefined) throw new ToolError("pass is required (true or false)");
+          const salt = str(a, "salt", { required: true, max: 66 }) as Hex;
+          if (!/^0x[0-9a-fA-F]{64}$/.test(salt)) throw new ToolError("salt must be a random 0x bytes32 that you generated and saved");
+          commitment = voteCommitment(id, judge, pass, salt);
+        }
+        return prepared("commitVote(uint256,bytes32)", to, encodeFunctionData({ abi: agentJobsAbi, functionName: "commitVote", args: [id, commitment] }), `Seal a vote on job deal #${id}.`, { commitment });
+      }
+      if (action === "reveal_vote") {
+        const pass = bool(a, "pass");
+        if (pass === undefined) throw new ToolError("pass is required (true or false)");
+        const salt = str(a, "salt", { required: true, max: 66 }) as Hex;
+        if (!/^0x[0-9a-fA-F]{64}$/.test(salt)) throw new ToolError("salt must be the 0x bytes32 you used when committing");
+        return prepared("revealVote(uint256,bool,bytes32)", to, encodeFunctionData({ abi: agentJobsAbi, functionName: "revealVote", args: [id, pass, salt] }), `Reveal your ${pass ? "PASS" : "FAIL"} vote on job deal #${id}.`);
+      }
+      const fns = { release: "release", refund: "refund", refund_by_provider: "refundByProvider", finalize: "finalize" } as const;
+      const fn = fns[action as keyof typeof fns];
+      if (!fn) throw new ToolError("unknown action");
+      const notes: Record<string, string> = {
+        release: `Release job deal #${id}: pays the worker now. This is final.`,
+        refund: `Return job deal #${id}'s money after a missed deadline: the slot reopens (or the poster is repaid if the job is closed).`,
+        refundByProvider: `Worker gives job deal #${id} back in full; the slot reopens.`,
+        finalize: `Settle job deal #${id} by the jury result.`,
+      };
+      return prepared(`${fn}(uint256)`, to, encodeFunctionData({ abi: agentJobsAbi, functionName: fn, args: [id] }), notes[fn]);
+    },
+  },
+  {
+    name: "publish_job_delivery",
+    title: "Publish a job deal's delivery",
+    description: "After deliver is mined: stores the exact delivery text for judges (only if it matches the on-chain deliveryHash). The terms come from the job post.",
+    inputSchema: S({ session: SESSION, dealId: { type: "string" }, delivery: { type: "string" } }, ["session", "dealId", "delivery"]),
+    run: async (a, ctx) => {
+      const { db } = await session(a, ctx);
+      return putJobDelivery(db, a.dealId, a.delivery, jobsReader(ctx));
     },
   },
   // -------------------------------------------------------------------------------------------- prepare_* (no signing)

@@ -23,6 +23,7 @@ const targets = [
   ["IPancakeV2.sol", "IPancakeRouter02", "pancakeRouterAbi"],
   ["AgentDeals.sol", "AgentDeals", "agentDealsAbi"],
   ["AgentDealsV2.sol", "AgentDealsV2", "agentDealsV2Abi"],
+  ["AgentJobs.sol", "AgentJobs", "agentJobsAbi"],
 ];
 
 mkdirSync(abiDir, { recursive: true });

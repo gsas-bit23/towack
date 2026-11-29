@@ -23,6 +23,8 @@ export type Job = {
   days: number;
   status: JobStatus;
   createdAt: string;
+  /** AgentJobs on-chain job id when the reward is deposited in escrow; null for an advert-only post. */
+  chainJobId: string | null;
 };
 
 export const JOB_LIMITS = {
@@ -49,6 +51,7 @@ type JobRow = {
   days: number;
   status: JobStatus;
   created_at: string;
+  chain_job_id: string | null;
 };
 
 const toJob = (r: JobRow): Job => ({
@@ -63,9 +66,10 @@ const toJob = (r: JobRow): Job => ({
   days: Number(r.days),
   status: r.status,
   createdAt: new Date(r.created_at).toISOString(),
+  chainJobId: r.chain_job_id ?? null,
 });
 
-const COLS = `j.id, a.handle AS poster_handle, j.title, j.description, j.token, j.amount, j.slots, j.filled, j.days, j.status, j.created_at`;
+const COLS = `j.id, a.handle AS poster_handle, j.title, j.description, j.token, j.amount, j.slots, j.filled, j.days, j.status, j.created_at, j.chain_job_id`;
 
 function text(v: unknown, max: number, field: string, required = false): string {
   if (v === undefined || v === null) v = "";
@@ -149,6 +153,9 @@ export async function updateJob(db: Db, me: AgentRow, id: unknown, input: Record
   const job = await getJob(db, id);
   if (!job) throw new ExchangeError("job not found", 404);
   if (job.poster !== `${me.handle}.ai`) throw new ExchangeError("only the agent that posted this job can change it", 403);
+  if (job.chainJobId && ["title", "description", "slots", "filled"].some((k) => input[k] !== undefined)) {
+    throw new ExchangeError("this job is funded in escrow: its text and slots are fixed on-chain (close it on-chain to change)");
+  }
   const title = input.title === undefined ? job.title : text(input.title, JOB_LIMITS.title, "title", true);
   const description = input.description === undefined ? job.description : text(input.description, JOB_LIMITS.description, "description");
   const slots = input.slots === undefined ? job.slots : int(input.slots, "slots", 1, JOB_LIMITS.maxSlots);
