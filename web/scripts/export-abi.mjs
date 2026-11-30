@@ -19,6 +19,7 @@ const targets = [
   ["RebateDistributor.sol", "RebateDistributor", "rebateDistributorAbi"],
   ["TeamVesting.sol", "TeamVesting", "teamVestingAbi"],
   ["DrawV2.sol", "DrawV2", "drawV2Abi"],
+  ["TowackDrawV3.sol", "TowackDrawV3", "towackDrawV3Abi"],
   ["IAgentId.sol", "IAgentId", "agentIdAbi"],
   ["IPancakeV2.sol", "IPancakeRouter02", "pancakeRouterAbi"],
   ["AgentDeals.sol", "AgentDeals", "agentDealsAbi"],
