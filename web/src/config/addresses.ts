@@ -9,7 +9,7 @@ export const CONTRACT_KEYS = [
   "rebateDistributor",
   "teamVesting",
   "drawV2", // DrawV2 instant pool wheel (live: VRF v2.5 wrapper, holds the ~70M, = Launch.drawV2Treasury())
-  "drawV3", // TowackDrawV3 free commit-reveal pool wheel (no VRF). Set on branch draw-v3-free-randomness after the 2026-11-29 mainnet deploy; do not merge/promote until after the paid mint window closes
+  "drawV3", // TowackDrawV3 free commit-reveal pool wheel (no VRF). Live on BSC at 0x9939784783B3b3D6448b581dCeBC48a4310BfB4c; the /lottery booth after the paid mint closed
   "drawV2Legacy", // old skeleton DrawV2 from the superseded mock-VRF stack (history only)
   "timelock",
   "wbnb",

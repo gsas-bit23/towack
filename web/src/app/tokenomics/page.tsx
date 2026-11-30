@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { TokenomicsChart } from "@/components/TokenomicsChart";
-import { BURNED_PCT, REMAINING_PCT, SPLIT, SPLIT_TOTAL, splitKey, TOTAL_MINTED } from "@/lib/tokenomics";
+import { BURNED_PCT, CLOSE_MINT_TX_URL, LOCKED_PCT, REMAINING_PCT, SPLIT, SPLIT_TOTAL, splitKey, TOTAL_MINTED } from "@/lib/tokenomics";
 import { T, type MessageKey } from "@/lib/i18n";
 import { PageHeader, Panel, Pill, Stat } from "@/components/ui";
 import { VestingPanel } from "./VestingPanel";
@@ -11,7 +11,7 @@ export default function TokenomicsPage() {
   return (
     <>
       <PageHeader sys="TWAK://SUPPLY" title={<T k="tok.title" />}>
-        <T k="tok.lead" />
+        <T k="tok.lead" tags={{ a: { href: CLOSE_MINT_TX_URL, className: "underline underline-offset-2" } }} />
       </PageHeader>
       <section className="mx-auto max-w-[1220px] space-y-10 px-6 pb-16 pt-6">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -49,6 +49,10 @@ export default function TokenomicsPage() {
                       {s.burned ? (
                         <Pill tone="down" className="ml-2 align-middle">
                           <T k="tok.burnedTag" />
+                        </Pill>
+                      ) : s.locked ? (
+                        <Pill tone="neutral" className="ml-2 align-middle">
+                          <T k="tok.lockedTag" />
                         </Pill>
                       ) : null}
                     </td>
@@ -98,11 +102,27 @@ export default function TokenomicsPage() {
                   <li key={n} className="flex gap-2.5">
                     <span className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-gold" aria-hidden="true" />
                     <span>
-                      <T k={`tok.burn${n}` as MessageKey} />
+                      <T
+                        k={`tok.burn${n}` as MessageKey}
+                        tags={
+                          n === 4
+                            ? { a: { href: CLOSE_MINT_TX_URL, className: "underline underline-offset-2" } }
+                            : undefined
+                        }
+                      />
                     </span>
                   </li>
                 ))}
               </ul>
+            </Panel>
+            <Panel tone="raised" shadow={false}>
+              <h3 className="font-display text-[22px] font-semibold">
+                <T k="tok.locked" />
+              </h3>
+              <p className="mt-2 font-medium text-sub">
+                <T k="tok.lockedBody" />
+              </p>
+              <p className="mt-2 font-mono text-sm text-muted">−{((LOCKED_PCT * TOTAL_MINTED) / 100).toLocaleString("en-US")} TWAK</p>
             </Panel>
           </div>
         </div>

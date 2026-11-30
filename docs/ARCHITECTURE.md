@@ -21,6 +21,8 @@ All contracts: Solidity 0.8.24, OpenZeppelin v5.4.0, no proxies, no owner on any
 | Ecosystem/dev wallet | 50M | 5 |
 | POL buffer wallet | 30M | 3 |
 
+On 2026-11-30 19:37:36 PKT, after the paid mint closed with zero mints, `TowackLaunch.closeMint()` burned the entire 650M Launch allocation ([tx](https://bscscan.com/tx/0x88701e199b5a44c119869b59d389a268f99a215ad1df5115cfdb0861f3c37294)). TWAK `totalSupply` is now 350M. DrawV2's 70M and RebateDistributor's 100M still exist but cannot be withdrawn; they are locked and effectively out of circulation. Draw V3 (`0x9939784783B3b3D6448b581dCeBC48a4310BfB4c`) is the live /lottery booth, seeded with 10M TWAK moved from the deployer.
+
 ## TowackToken
 A standard ERC-20 with burn, no tax, no owner, and no mint after the constructor. It has one non-standard behaviour, a **one-way pre-listing pair guard**: until `TowackLaunch` seeds the pool, only the launch contract can transfer TWAK *into* the pair. Without the guard, a minter could pre-seed the pool at a manipulated price, and the listing would then be skewed or would revert.
 

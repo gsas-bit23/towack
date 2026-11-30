@@ -86,7 +86,8 @@
     "Source verification on Sourcify / BscScan is a follow-up; production Vercel promote still needs Mateen's sign-off.",
     "Do not commit .env, private keys, or Foundry cache/broadcast (gitignored).",
     "Genesis flat migration broadcast 2026-11-23 23:17 PKT after Mateen's go (t228s1033 / t229u): old VRF Genesis 0xD093\u20268038 closed and 7,938,000 TWAK swept; new flat TowackGenesis 0x5B3028454a628F73A5fe9198DE4fddefCC43c73A deployed, funded with 6,000,000 TWAK and opened. 6 txs, 1,273,767 gas, 0.0001273767 BNB at 0.1 gwei (legacy). Sourcify exact_match (creation + runtime) and BscScan/Etherscan verified.",
-    "TowackDrawV3 broadcast 2026-11-29 02:55 PKT after Mateen's go (2026-11-29 02:51 AM PKT): 0x9939784783B3b3D6448b581dCeBC48a4310BfB4c deployed and seeded with 10,000,000 TWAK. 3 txs, 1,998,912 gas, 0.0000999456 BNB at 0.05 gwei (legacy). Owner is the 48 h Timelock. Sourcify exact_match (creation + runtime) and BscScan/Etherscan verified. DrawV2 / Launch / Timelock were not modified. Site switch is deferred until the post-mint merge after 2026-11-30 19:17:44 PKT."
+    "TowackDrawV3 broadcast 2026-11-29 02:55 PKT after Mateen's go (2026-11-29 02:51 AM PKT): 0x9939784783B3b3D6448b581dCeBC48a4310BfB4c deployed and seeded with 10,000,000 TWAK. 3 txs, 1,998,912 gas, 0.0000999456 BNB at 0.05 gwei (legacy). Owner is the 48 h Timelock. Sourcify exact_match (creation + runtime) and BscScan/Etherscan verified. DrawV2 / Launch / Timelock were not modified. Site switch is deferred until the post-mint merge after 2026-11-30 19:17:44 PKT.",
+    "TowackLaunch.closeMint() broadcast 2026-11-30 19:37:36 PKT after Mateen's go to burn the unsold 650M (mintCount was 0). Tx 0x88701e199b5a44c119869b59d389a268f99a215ad1df5115cfdb0861f3c37294, block 136631485, 74,679 gas at 0.05 gwei (legacy). Launch phase=Finalized, Launch TWAK balance=0, TWAK totalSupply=350,000,000."
   ],
   "transactions": [
     {
@@ -378,5 +379,23 @@
       "GAS_RESERVE in the deploy script was lowered from 0.0004 to 0.0003 ether so the approved 0.00037 BNB balance could pass the preflight; actual spend at 0.05 gwei was 0.0000999456 BNB.",
       "web/src/config/addresses.json (chain 56 drawV3) is set on branch draw-v3-free-randomness only. Do not merge to main or deploy Vercel until after the paid mint window closes (2026-11-30 19:17:44 PKT)."
     ]
+  },
+  "closeMint": {
+    "status": "DONE",
+    "go": "Mateen approved all three post-mint steps (closeMint, site merge, DrawV2 Timelock pause) on 2026-11-30 19:34 PM PKT.",
+    "calledAtPkt": "2026-11-30 19:37:36 PKT",
+    "hash": "0x88701e199b5a44c119869b59d389a268f99a215ad1df5115cfdb0861f3c37294",
+    "url": "https://bscscan.com/tx/0x88701e199b5a44c119869b59d389a268f99a215ad1df5115cfdb0861f3c37294",
+    "blockNumber": 136631485,
+    "gasUsed": 74679,
+    "gasPriceGwei": 0.05,
+    "legacy": true,
+    "mintCount": 0,
+    "burnedTwak": "650000000",
+    "burnedUnsoldMintTwak": "400000000",
+    "burnedRemainderTwak": "250000000",
+    "phaseAfter": "Finalized",
+    "launchBalanceAfter": "0",
+    "totalSupplyAfter": "350000000"
   }
 }

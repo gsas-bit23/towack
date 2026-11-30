@@ -68,7 +68,7 @@ export const draw = defineMessages({
 
   // lottery page
   "lot.title": ["Pool wheel", "奖池转盘"],
-  "lot.lead": ["Put TWAK in and spin. Chainlink VRF pays 0× to a 10× jackpot from the pool.", "投入 TWAK 即可转盘。Chainlink VRF 从奖池中赔付 0× 至 10× 大奖。"],
+  "lot.lead": ["Put TWAK in and spin. The live Draw V3 booth uses your secret plus the next block hash (gas only) and pays 0× to a 10× jackpot from the pool.", "投入 TWAK 即可转盘。当前 Draw V3 转盘用你的密钥加下一个区块哈希开奖（只需 Gas），从奖池中赔付 0× 至 10× 大奖。"],
   "lot.demoPill": ["DEMO SPIN · not a real entry or prize", "演示转盘 · 非真实参与或奖励"],
   "lot.waitingVrf": ["Spinning… waiting for VRF", "转动中… 等待 VRF"],
   "lot.zeroPaid": ["0 TWAK — the entry stays in the pool", "0 TWAK — 投入留在奖池中"],
@@ -171,4 +171,15 @@ export const draw = defineMessages({
     "你的投入将进入奖池。一次免费签名即可生成转盘密钥；下一个区块后自动领取奖励。未领取的转盘约 1 小时后过期，投入留在奖池中。",
   ],
   "lot3.needId": ["Spinning needs an Agent ID on this wallet.", "转盘需要该钱包持有 Agent ID。"],
+  "lot3.how1": [
+    "Your TWAK goes into the prize pool (nothing is burned). You commit a secret, then claim after the next block. The result is your secret plus that block's hash — gas only, no Chainlink fee.",
+    "你的 TWAK 进入奖池（不会销毁）。先提交一个密钥，再在下一个区块后领取。结果由你的密钥加上该区块哈希决定，只需 Gas，无 Chainlink 费用。",
+  ],
+  "lot3.funded": [
+    "The live booth is Draw V3, seeded with 10M TWAK. Randomness is free (your secret + the next block hash). Draw V2 still holds its original 70M seed; its contract stays reachable.",
+    "当前现场转盘是已注入 1,000 万 TWAK 的 Draw V3。随机数免费（你的密钥 + 下一个区块哈希）。Draw V2 仍持有原来的 7,000 万种子，其合约仍可访问。",
+  ],
+  "lot3.openV2": ["Open the original Draw V2 booth", "打开原来的 Draw V2 转盘"],
+  "lot3.backV3": ["Back to the live Draw V3 booth", "返回当前的 Draw V3 转盘"],
+
 });

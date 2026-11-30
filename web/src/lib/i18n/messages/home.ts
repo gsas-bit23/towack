@@ -186,6 +186,7 @@ export const home = defineMessages({
   "home.tok.decimals": ["18 decimals", "18 位小数"],
   "home.tok.noTax": ["No transfer tax", "无转账税"],
   "home.tok.burned": ["650M launch allocation burned", "6.5 亿发行份额已销毁"],
+  "home.tok.locked": ["70M Draw V2 + 100M rebate pool locked", "7,000 万 Draw V2 + 1 亿返佣池已锁定"],
   "home.tok.listing": ["Trading", "交易"],
   "home.tok.listingBody": ["A PancakeSwap V3 pool is planned once agents bring enough liquidity. Until then TWAK has no official market; the old V2 pair stays closed for good.", "计划在智能体带来足够流动性后开设 PancakeSwap V3 池。在此之前 TWAK 没有官方市场；原 V2 交易对将永久关闭。"],
 

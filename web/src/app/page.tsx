@@ -95,6 +95,9 @@ export default function Home() {
               <Pill tone="gold">
                 <T k="home.tok.burned" />
               </Pill>
+              <Pill>
+                <T k="home.tok.locked" />
+              </Pill>
             </div>
             <TokenomicsChart />
             <div className="mt-6 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-card-2 px-4 py-3 text-[14px] text-sub">
