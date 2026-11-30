@@ -67,7 +67,9 @@ contract DeployDrawV3Mainnet is Script {
             require(DEPLOYER.balance >= GAS_RESERVE, "deployer BNB < GAS_RESERVE");
         }
         if (pk != 0) require(vm.addr(pk) == DEPLOYER, "key does not match DEPLOYER");
-        if (DEPLOYER.balance < GAS_RESERVE) console2.log("WARNING: deployer BNB below GAS_RESERVE (wei)", DEPLOYER.balance);
+        if (DEPLOYER.balance < GAS_RESERVE) {
+            console2.log("WARNING: deployer BNB below GAS_RESERVE (wei)", DEPLOYER.balance);
+        }
         _preflight();
         if (pk != 0) vm.startBroadcast(pk);
         else vm.startBroadcast(DEPLOYER);
@@ -79,7 +81,9 @@ contract DeployDrawV3Mainnet is Script {
 
     function _preflight() internal view {
         require(TWAK.code.length > 0 && AGENT_ID.code.length > 0 && TIMELOCK.code.length > 0, "missing code");
-        if (BLOCK_HISTORY.code.length == 0) console2.log("WARNING: no EIP-2935 history contract: claim window = 256 blocks");
+        if (BLOCK_HISTORY.code.length == 0) {
+            console2.log("WARNING: no EIP-2935 history contract: claim window = 256 blocks");
+        }
         console2.log("deployer BNB (wei)", DEPLOYER.balance);
         console2.log("deployer TWAK", IERC20(TWAK).balanceOf(DEPLOYER));
         console2.log("DrawV2 TWAK (locked there, not migratable)", IERC20(TWAK).balanceOf(DRAW_V2));

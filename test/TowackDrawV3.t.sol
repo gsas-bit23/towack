@@ -653,7 +653,8 @@ contract TowackDrawV3Test is Test {
         address client = makeAddr("client");
         reg.register(provider, "provider");
         uint256 clientId = reg.register(client, "client");
-        AgentDeals deals = new AgentDeals(address(reg), address(twak), address(usdt), makeAddr("treasury"), address(draw));
+        AgentDeals deals =
+            new AgentDeals(address(reg), address(twak), address(usdt), makeAddr("treasury"), address(draw));
         twak.mint(client, 100_000e18);
         vm.prank(client);
         twak.approve(address(deals), type(uint256).max);
