@@ -46,7 +46,8 @@
     "wbnb": "0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c",
     "pancakeRouter": "0x10ED43C718714eb63d5aA57B78B54704E256024E",
     "pancakeFactory": "0xcA143Ce32Fe78f1f7019d7d551a6402fC5350c73",
-    "genesisV1": "0xD093745a1BB0Dc11D5Dc2ded64905a9D27f08038"
+    "genesisV1": "0xD093745a1BB0Dc11D5Dc2ded64905a9D27f08038",
+    "drawV3": "0x9939784783B3b3D6448b581dCeBC48a4310BfB4c"
   },
   "allocationsTwak": {
     "launch": "650000000",
@@ -57,7 +58,9 @@
     "deployerRemainder": "123938000",
     "totalSupply": "1000000000",
     "note": "After the 2026-11-23 23:17 PKT Genesis flat migration: old VRF Genesis was closed and 7,938,000 unused TWAK swept to the deployer; the new flat Genesis was funded with 6,000,000 TWAK. Deployer remainder is seasons + ecosystem leftover + POL buffer + the 1,938,000 TWAK not moved into the new 6M budget.",
-    "genesisV1SweptTwak": "7938000"
+    "genesisV1SweptTwak": "7938000",
+    "drawV3": "10000000",
+    "drawV3Note": "TowackDrawV3 was seeded with 10,000,000 TWAK from the deployer on 2026-11-29 02:55 PKT. DrawV2's 70,000,000 remains locked in DrawV2 (no withdraw). The previous deployerRemainder figure of 123,938,000 was after the Genesis flat migration; 1,000,000 TWAK was later sent to the Binance Agentic Wallet, then 10,000,000 was seeded into DrawV3. Deployer TWAK after the seed: 112,938,000."
   },
   "statusChecks": {
     "allBytecodeNonEmpty": true,
@@ -82,7 +85,9 @@
     "Paid Launch window is 7 days from deploy: 2026-11-23 19:17:44 PKT to 2026-11-30 19:17:44 PKT.",
     "Source verification on Sourcify / BscScan is a follow-up; production Vercel promote still needs Mateen's sign-off.",
     "Do not commit .env, private keys, or Foundry cache/broadcast (gitignored).",
-    "Genesis flat migration broadcast 2026-11-23 23:17 PKT after Mateen's go (t228s1033 / t229u): old VRF Genesis 0xD093\u20268038 closed and 7,938,000 TWAK swept; new flat TowackGenesis 0x5B3028454a628F73A5fe9198DE4fddefCC43c73A deployed, funded with 6,000,000 TWAK and opened. 6 txs, 1,273,767 gas, 0.0001273767 BNB at 0.1 gwei (legacy). Sourcify exact_match (creation + runtime) and BscScan/Etherscan verified."
+    "Genesis flat migration broadcast 2026-11-23 23:17 PKT after Mateen's go (t228s1033 / t229u): old VRF Genesis 0xD093\u20268038 closed and 7,938,000 TWAK swept; new flat TowackGenesis 0x5B3028454a628F73A5fe9198DE4fddefCC43c73A deployed, funded with 6,000,000 TWAK and opened. 6 txs, 1,273,767 gas, 0.0001273767 BNB at 0.1 gwei (legacy). Sourcify exact_match (creation + runtime) and BscScan/Etherscan verified.",
+    "TowackDrawV3 broadcast 2026-11-29 02:55 PKT after Mateen's go (2026-11-29 02:51 AM PKT): 0x9939784783B3b3D6448b581dCeBC48a4310BfB4c deployed and seeded with 10,000,000 TWAK. 3 txs, 1,998,912 gas, 0.0000999456 BNB at 0.05 gwei (legacy). Owner is the 48 h Timelock. Sourcify exact_match (creation + runtime) and BscScan/Etherscan verified. DrawV2 / Launch / Timelock were not modified. Site switch is deferred until the post-mint merge after 2026-11-30 19:17:44 PKT.",
+    "TowackLaunch.closeMint() broadcast 2026-11-30 19:37:36 PKT after Mateen's go to burn the unsold 650M (mintCount was 0). Tx 0x88701e199b5a44c119869b59d389a268f99a215ad1df5115cfdb0861f3c37294, block 136631485, 74,679 gas at 0.05 gwei (legacy). Launch phase=Finalized, Launch TWAK balance=0, TWAK totalSupply=350,000,000."
   ],
   "transactions": [
     {
@@ -304,6 +309,93 @@
       "blockNumber": 135317476,
       "status": "0x1",
       "gasUsed": 55453
+    },
+    {
+      "hash": "0xc6008c81f1af92928cdfbe5b2a2815a9d6c2f234442d95d8f2e28b9190d267c4",
+      "url": "https://bscscan.com/tx/0xc6008c81f1af92928cdfbe5b2a2815a9d6c2f234442d95d8f2e28b9190d267c4",
+      "name": "TowackDrawV3.create",
+      "contractAddress": "0x9939784783B3b3D6448b581dCeBC48a4310BfB4c",
+      "txType": "CREATE",
+      "blockNumber": 136306070,
+      "status": "0x1",
+      "gasUsed": 1869347
+    },
+    {
+      "hash": "0x0eb207cce44ce22cd9b2856f172ba4f15cc33c9f85bb268ce3aa659a6c83b5c6",
+      "url": "https://bscscan.com/tx/0x0eb207cce44ce22cd9b2856f172ba4f15cc33c9f85bb268ce3aa659a6c83b5c6",
+      "name": "TWAK.approve(DrawV3, 10000000e18)",
+      "contractAddress": "0xeC5942C5B8952C007E4DCB6c6fF04183e3aBe494",
+      "txType": "CALL",
+      "blockNumber": 136306074,
+      "status": "0x1",
+      "gasUsed": 46017
+    },
+    {
+      "hash": "0x734d51f7603cfe2b8f976978a842e1bf2743b3a3b8e8a3f1d9affb4147cc2061",
+      "url": "https://bscscan.com/tx/0x734d51f7603cfe2b8f976978a842e1bf2743b3a3b8e8a3f1d9affb4147cc2061",
+      "name": "TowackDrawV3.seed(10000000e18)",
+      "contractAddress": "0x9939784783B3b3D6448b581dCeBC48a4310BfB4c",
+      "txType": "CALL",
+      "blockNumber": 136306078,
+      "status": "0x1",
+      "gasUsed": 83548
     }
-  ]
+  ],
+  "drawV3": {
+    "status": "LIVE",
+    "address": "0x9939784783B3b3D6448b581dCeBC48a4310BfB4c",
+    "go": "Mateen approved deploying TowackDrawV3 to BSC mainnet and seeding 10,000,000 TWAK from the deployer (2026-11-29 02:51 AM PKT).",
+    "deployedAtPkt": "2026-11-29 02:55:06 PKT",
+    "script": "script/DeployDrawV3Mainnet.s.sol run() with TOWACK_MAINNET_GO and SEED_TWAK=10000000000000000000000000",
+    "gasPriceGwei": 0.05,
+    "legacy": true,
+    "txs": 3,
+    "totalGasUsed": 1998912,
+    "spentBnb": "0.0000999456",
+    "deployerBalanceBeforeBnb": "0.00037079305",
+    "deployerBalanceAfterBnb": "0.00027084745",
+    "deployerTwakAfter": "112938000",
+    "owner": "0x6E908eE594B447efe7C70A50b17E9d583e674D60",
+    "token": "0xeC5942C5B8952C007E4DCB6c6fF04183e3aBe494",
+    "agentId": "0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F",
+    "poolTwak": "10000000",
+    "reservedTwak": "0",
+    "availableTwak": "10000000",
+    "maxEntryTwak": "50000",
+    "entriesPaused": false,
+    "spinCount": 0,
+    "verification": {
+      "sourcify": "exact_match (creation + runtime)",
+      "sourcifyUrl": "https://repo.sourcify.dev/contracts/full_match/56/0x9939784783B3b3D6448b581dCeBC48a4310BfB4c/",
+      "sourcifyApi": "https://sourcify.dev/server/v2/contract/56/0x9939784783B3b3D6448b581dCeBC48a4310BfB4c",
+      "bscscan": "Pass - Verified",
+      "bscscanUrl": "https://bscscan.com/address/0x9939784783B3b3D6448b581dCeBC48a4310BfB4c#code",
+      "compiler": "v0.8.24+commit.e11b9ed9",
+      "optimizer": "200 via-IR",
+      "verifiedAtPkt": "2026-11-29 02:56 PKT"
+    },
+    "notes": [
+      "DrawV2, TowackLaunch and the Timelock were not touched. The 70M TWAK in DrawV2 cannot be moved.",
+      "GAS_RESERVE in the deploy script was lowered from 0.0004 to 0.0003 ether so the approved 0.00037 BNB balance could pass the preflight; actual spend at 0.05 gwei was 0.0000999456 BNB.",
+      "web/src/config/addresses.json (chain 56 drawV3) is set on branch draw-v3-free-randomness only. Do not merge to main or deploy Vercel until after the paid mint window closes (2026-11-30 19:17:44 PKT)."
+    ]
+  },
+  "closeMint": {
+    "status": "DONE",
+    "go": "Mateen approved all three post-mint steps (closeMint, site merge, DrawV2 Timelock pause) on 2026-11-30 19:34 PM PKT.",
+    "calledAtPkt": "2026-11-30 19:37:36 PKT",
+    "hash": "0x88701e199b5a44c119869b59d389a268f99a215ad1df5115cfdb0861f3c37294",
+    "url": "https://bscscan.com/tx/0x88701e199b5a44c119869b59d389a268f99a215ad1df5115cfdb0861f3c37294",
+    "blockNumber": 136631485,
+    "gasUsed": 74679,
+    "gasPriceGwei": 0.05,
+    "legacy": true,
+    "mintCount": 0,
+    "burnedTwak": "650000000",
+    "burnedUnsoldMintTwak": "400000000",
+    "burnedRemainderTwak": "250000000",
+    "phaseAfter": "Finalized",
+    "launchBalanceAfter": "0",
+    "totalSupplyAfter": "350000000"
+  }
 }

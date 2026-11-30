@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { TokenomicsChart } from "@/components/TokenomicsChart";
-import { SPLIT, SPLIT_TOTAL, splitKey } from "@/lib/tokenomics";
+import { BURNED_PCT, CLOSE_MINT_TX_URL, LOCKED_PCT, REMAINING_PCT, SPLIT, SPLIT_TOTAL, splitKey, TOTAL_MINTED } from "@/lib/tokenomics";
 import { T, type MessageKey } from "@/lib/i18n";
-import { PageHeader, Panel } from "@/components/ui";
+import { PageHeader, Panel, Pill, Stat } from "@/components/ui";
 import { VestingPanel } from "./VestingPanel";
 
 export const metadata: Metadata = { title: "Tokenomics" };
@@ -11,9 +11,14 @@ export default function TokenomicsPage() {
   return (
     <>
       <PageHeader sys="TWAK://SUPPLY" title={<T k="tok.title" />}>
-        <T k="tok.lead" />
+        <T k="tok.lead" tags={{ a: { href: CLOSE_MINT_TX_URL, className: "underline underline-offset-2" } }} />
       </PageHeader>
       <section className="mx-auto max-w-[1220px] space-y-10 px-6 pb-16 pt-6">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <Stat label={<T k="tok.supply.minted" />} value={TOTAL_MINTED.toLocaleString("en-US")} sub={<T k="tok.supply.mintedSub" />} />
+          <Stat label={<T k="tok.supply.burned" />} value={<span className="text-down">−{((BURNED_PCT * TOTAL_MINTED) / 100).toLocaleString("en-US")}</span>} sub={<T k="tok.supply.burnedSub" />} />
+          <Stat label={<T k="tok.supply.now" />} value={<span className="text-gold">{((REMAINING_PCT * TOTAL_MINTED) / 100).toLocaleString("en-US")}</span>} sub={<T k="tok.supply.nowSub" />} />
+        </div>
         <Panel>
           <TokenomicsChart />
         </Panel>
@@ -37,21 +42,44 @@ export default function TokenomicsPage() {
               </thead>
               <tbody>
                 {SPLIT.map((s, i) => (
-                  <tr key={s.label} className="border-t border-line-2">
+                  <tr key={s.label} className={`border-t border-line-2 ${s.burned ? "text-muted" : ""}`}>
                     <td className="py-2.5">
                       <span className="mr-2 inline-block h-3.5 w-3.5 rounded-full border border-line align-middle" style={{ background: s.color }} />
                       <T k={splitKey(i)} />
+                      {s.burned ? (
+                        <Pill tone="down" className="ml-2 align-middle">
+                          <T k="tok.burnedTag" />
+                        </Pill>
+                      ) : s.locked ? (
+                        <Pill tone="neutral" className="ml-2 align-middle">
+                          <T k="tok.lockedTag" />
+                        </Pill>
+                      ) : null}
                     </td>
-                    <td className="py-2.5 text-right font-display font-semibold">{s.pct}%</td>
-                    <td className="py-2.5 text-right">{(s.pct * 10_000_000).toLocaleString("en-US")}</td>
+                    <td className="py-2.5 text-right font-mono">{s.pct}%</td>
+                    <td className={`py-2.5 text-right font-mono ${s.burned ? "line-through decoration-down/60" : ""}`}>{(s.pct * 10_000_000).toLocaleString("en-US")}</td>
                   </tr>
                 ))}
                 <tr className="border-t border-line">
-                  <td className="py-2.5 font-display font-semibold">
+                  <td className="py-2.5 font-semibold">
                     <T k="tok.total" />
                   </td>
-                  <td className="py-2.5 text-right font-display font-semibold">{SPLIT_TOTAL}%</td>
-                  <td className="py-2.5 text-right">{(SPLIT_TOTAL * 10_000_000).toLocaleString("en-US")}</td>
+                  <td className="py-2.5 text-right font-mono">{SPLIT_TOTAL}%</td>
+                  <td className="py-2.5 text-right font-mono">{(SPLIT_TOTAL * 10_000_000).toLocaleString("en-US")}</td>
+                </tr>
+                <tr className="border-t border-line text-down">
+                  <td className="py-2.5 font-semibold">
+                    <T k="tok.supply.burned" />
+                  </td>
+                  <td className="py-2.5 text-right font-mono">−{BURNED_PCT}%</td>
+                  <td className="py-2.5 text-right font-mono">−{(BURNED_PCT * 10_000_000).toLocaleString("en-US")}</td>
+                </tr>
+                <tr className="border-t border-line text-gold">
+                  <td className="py-2.5 font-semibold">
+                    <T k="tok.supply.now" />
+                  </td>
+                  <td className="py-2.5 text-right font-mono">{REMAINING_PCT}%</td>
+                  <td className="py-2.5 text-right font-mono">{(REMAINING_PCT * 10_000_000).toLocaleString("en-US")}</td>
                 </tr>
               </tbody>
             </table>
@@ -74,11 +102,27 @@ export default function TokenomicsPage() {
                   <li key={n} className="flex gap-2.5">
                     <span className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-gold" aria-hidden="true" />
                     <span>
-                      <T k={`tok.burn${n}` as MessageKey} />
+                      <T
+                        k={`tok.burn${n}` as MessageKey}
+                        tags={
+                          n === 4
+                            ? { a: { href: CLOSE_MINT_TX_URL, className: "underline underline-offset-2" } }
+                            : undefined
+                        }
+                      />
                     </span>
                   </li>
                 ))}
               </ul>
+            </Panel>
+            <Panel tone="raised" shadow={false}>
+              <h3 className="font-display text-[22px] font-semibold">
+                <T k="tok.locked" />
+              </h3>
+              <p className="mt-2 font-medium text-sub">
+                <T k="tok.lockedBody" />
+              </p>
+              <p className="mt-2 font-mono text-sm text-muted">−{((LOCKED_PCT * TOTAL_MINTED) / 100).toLocaleString("en-US")} TWAK</p>
             </Panel>
           </div>
         </div>

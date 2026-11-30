@@ -68,7 +68,7 @@ export const draw = defineMessages({
 
   // lottery page
   "lot.title": ["Pool wheel", "奖池转盘"],
-  "lot.lead": ["Put TWAK in and spin. Chainlink VRF pays 0× to a 10× jackpot from the pool.", "投入 TWAK 即可转盘。Chainlink VRF 从奖池中赔付 0× 至 10× 大奖。"],
+  "lot.lead": ["Put TWAK in and spin. The live Draw V3 booth uses your secret plus the next block hash (gas only) and pays 0× to a 10× jackpot from the pool.", "投入 TWAK 即可转盘。当前 Draw V3 转盘用你的密钥加下一个区块哈希开奖（只需 Gas），从奖池中赔付 0× 至 10× 大奖。"],
   "lot.demoPill": ["DEMO SPIN · not a real entry or prize", "演示转盘 · 非真实参与或奖励"],
   "lot.waitingVrf": ["Spinning… waiting for VRF", "转动中… 等待 VRF"],
   "lot.zeroPaid": ["0 TWAK — the entry stays in the pool", "0 TWAK — 投入留在奖池中"],
@@ -146,4 +146,40 @@ export const draw = defineMessages({
   "lot.unavailableIdle": ["The pool wheel is not available right now. Nothing to sign.", "奖池转盘暂不可用，无需签名。"],
   "lot.unavailable": ["Pool wheel unavailable", "奖池转盘暂不可用"],
   "lot.checkBack": ["Please check back soon.", "请稍后再来。"],
+  // Draw V3 (free commit–reveal randomness; shown only once a V3 address is configured)
+  "lot3.source": ["Free randomness: your secret + the next block hash (no Chainlink fee)", "免费随机数：你的密钥 + 下一个区块哈希（无 Chainlink 费用）"],
+  "lot3.idle": ["Spin, then claim: your secret and the next block's hash decide the result. Gas only.", "先转盘再领取：由你的密钥和下一个区块哈希决定结果，只需 Gas。"],
+  "lot3.expiredIdle": ["Your last spin expired unclaimed. Its entry stayed in the pool.", "你的上一次转盘未领取已过期，投入留在奖池中。"],
+  "lot3.waitBlock": ["Waiting for the next block (about a second)…", "等待下一个区块（约一秒）…"],
+  "lot3.noSecret": ["This browser does not have the secret for this spin.", "此浏览器没有该次转盘的密钥。"],
+  "lot3.recover": ["Recover with wallet signature", "用钱包签名恢复"],
+  "lot3.recoverFail": ["Could not rebuild the secret from this wallet's signature. Claim from the browser you spun in.", "无法通过该钱包签名重建密钥。请在转盘时使用的浏览器中领取。"],
+  "lot3.settleZero": ["Record result (gas only)", "记录结果（仅 Gas）"],
+  "lot3.zeroNote": ["0× needs no claim: the entry already sits in the pool.", "0× 无需领取：投入已在奖池中。"],
+  "lot3.expired": [
+    "This spin was not claimed within the window (about 1 hour), so it expired. The entry stays in the pool — there is no refund, otherwise losing spins could be refunded for free.",
+    "该次转盘未在窗口期（约 1 小时）内领取，已过期。投入留在奖池中，不予退还，否则输掉的转盘可以免费退款。",
+  ],
+  "lot3.txExpire": ["Close expired spin", "关闭已过期转盘"],
+  "lot3.txSpin": ["Spin", "转盘"],
+  "lot3.txClaim": ["Claim prize", "领取奖励"],
+  "lot3.txClaimBnb": ["Claim BNB", "领取 BNB"],
+  "lot3.claimBnb": ["Claim {n} BNB bonus", "领取 {n} BNB 奖励"],
+  "lot3.btnSpin": ["Spin", "转盘"],
+  "lot3.entryNote": [
+    "Your entry joins the pool. One free signature creates your spin key; the prize is claimed automatically after the next block. Unclaimed spins expire after about 1 hour and the entry stays in the pool.",
+    "你的投入将进入奖池。一次免费签名即可生成转盘密钥；下一个区块后自动领取奖励。未领取的转盘约 1 小时后过期，投入留在奖池中。",
+  ],
+  "lot3.needId": ["Spinning needs an Agent ID on this wallet.", "转盘需要该钱包持有 Agent ID。"],
+  "lot3.how1": [
+    "Your TWAK goes into the prize pool (nothing is burned). You commit a secret, then claim after the next block. The result is your secret plus that block's hash — gas only, no Chainlink fee.",
+    "你的 TWAK 进入奖池（不会销毁）。先提交一个密钥，再在下一个区块后领取。结果由你的密钥加上该区块哈希决定，只需 Gas，无 Chainlink 费用。",
+  ],
+  "lot3.funded": [
+    "The live booth is Draw V3, seeded with 10M TWAK. Randomness is free (your secret + the next block hash). Draw V2 still holds its original 70M seed; its contract stays reachable.",
+    "当前现场转盘是已注入 1,000 万 TWAK 的 Draw V3。随机数免费（你的密钥 + 下一个区块哈希）。Draw V2 仍持有原来的 7,000 万种子，其合约仍可访问。",
+  ],
+  "lot3.openV2": ["Open the original Draw V2 booth", "打开原来的 Draw V2 转盘"],
+  "lot3.backV3": ["Back to the live Draw V3 booth", "返回当前的 Draw V3 转盘"],
+
 });

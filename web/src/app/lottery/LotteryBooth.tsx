@@ -33,17 +33,18 @@ import { poolLabel, poolShareText } from "@/lib/prizeText";
 import { useTx } from "@/lib/tx";
 import { useNow } from "@/lib/useNow";
 import { useVrfFee } from "@/lib/vrfFee";
+import { LiveBoothV3 } from "./LiveBoothV3";
 
 const WHEEL_SIZE = 400;
-const E18 = 10n ** 18n;
-const MIN_WEI = BigInt(POOL_MIN_ENTRY) * E18;
+export const E18 = 10n ** 18n;
+export const MIN_WEI = BigInt(POOL_MIN_ENTRY) * E18;
 const DEMO_ENTRY = 1_000n * E18;
 
 type SpinTuple = readonly [`0x${string}`, number, number, bigint, bigint, bigint, bigint, bigint];
 
 // ---------------------------------------------------------------- wheel stage
 
-function PoolWheelStage({
+export function PoolWheelStage({
   status,
   prizeId,
   entry,
@@ -166,17 +167,22 @@ function DemoWheel() {
   );
 }
 
+function useQueryFlag(name: string, value: string) {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const read = () => setOn(new URLSearchParams(window.location.search).get(name) === value);
+    read();
+    window.addEventListener("popstate", read);
+    return () => window.removeEventListener("popstate", read);
+  }, [name, value]);
+  return on;
+}
+
 /** `?demo=pool`: allowed only when no Draw V2 pool is configured or NEXT_PUBLIC_DEMO_WHEEL=1. Always labelled. */
 function usePoolDemo() {
   const { addresses } = useTowack();
   const allowed = !addresses.drawV2 || process.env.NEXT_PUBLIC_DEMO_WHEEL === "1";
-  const [fromUrl, setFromUrl] = useState(false);
-  useEffect(() => {
-    const read = () => setFromUrl(new URLSearchParams(window.location.search).get("demo") === "pool");
-    read();
-    window.addEventListener("popstate", read);
-    return () => window.removeEventListener("popstate", read);
-  }, []);
+  const fromUrl = useQueryFlag("demo", "pool");
   return { allowed, active: allowed && fromUrl };
 }
 
@@ -227,13 +233,13 @@ function PayoutTable({ entry }: { entry?: bigint }) {
   );
 }
 
-function HowItWorks() {
+function HowItWorks({ v3 }: { v3: boolean }) {
   const { t } = useLocale();
   return (
     <Panel tone="raised" shadow={false}>
       <h2 className="font-display text-[24px] font-semibold">{t("lot.how")}</h2>
       <ol className="mt-3 list-decimal space-y-2 pl-6 font-medium text-sub">
-        <li>{t("lot.how1")}</li>
+        <li>{t(v3 ? "lot3.how1" : "lot.how1")}</li>
         <li>{t("lot.how2")}</li>
         <li>{t("lot.how3", { min: POOL_MIN_ENTRY, maxPct: POOL_MAX_ENTRY_PCT, payPct: POOL_MAX_PAYOUT_PCT })}</li>
         <li>{t("lot.how4")}</li>
@@ -244,16 +250,17 @@ function HowItWorks() {
   );
 }
 
-function TreasuryNote() {
+function TreasuryNote({ v3 }: { v3: boolean }) {
   const { addresses } = useTowack();
   const { t } = useLocale();
+  const shown = v3 ? addresses.drawV3 : addresses.drawV2;
   return (
     <Panel tone="raised" shadow={false}>
       <Pill tone="gold">{t("lot.poolPill")}</Pill>
-      <p className="mt-3 font-medium text-sub">{t("lot.funded", { seed: POOL_INTENDED_SEED })}</p>
-      {addresses.drawV2 ? (
+      <p className="mt-3 font-medium text-sub">{t(v3 ? "lot3.funded" : "lot.funded", { seed: POOL_INTENDED_SEED })}</p>
+      {shown ? (
         <p className="mt-3 break-all text-sm font-medium text-sub">
-          {t("lot.contract")} <AddressLink address={addresses.drawV2} />
+          {t("lot.contract")} <AddressLink address={shown} />
         </p>
       ) : null}
     </Panel>
@@ -262,7 +269,7 @@ function TreasuryNote() {
 
 // ---------------------------------------------------------------- live booth
 
-function parseAmount(v: string): bigint | undefined {
+export function parseAmount(v: string): bigint | undefined {
   try {
     return v.trim() ? parseEther(v.trim() as `${number}`) : undefined;
   } catch {
@@ -270,7 +277,7 @@ function parseAmount(v: string): bigint | undefined {
   }
 }
 
-function PoolStat({ label, value, sub }: { label: string; value: ReactNode; sub?: ReactNode }) {
+export function PoolStat({ label, value, sub }: { label: string; value: ReactNode; sub?: ReactNode }) {
   return (
     <div className="min-w-0 rounded-2xl border border-line bg-card-2 px-3 py-2.5 sm:px-4 sm:py-3">
       <div className="text-[11px] font-semibold uppercase tracking-[.15em] text-muted">{label}</div>
@@ -533,9 +540,12 @@ function LiveBooth({ amount, setAmount }: { amount: string; setAmount: (v: strin
 export function LotteryBooth() {
   const { has, addresses } = useTowack();
   const demo = usePoolDemo();
+  const forceV2 = useQueryFlag("v2", "1") && has("drawV2");
   const [amount, setAmount] = useState("");
   const { t } = useLocale();
-  const live = has("drawV2");
+  // Draw V3 is the live booth once configured; `?v2=1` keeps the original DrawV2 booth reachable.
+  const v3 = has("drawV3") && !forceV2;
+  const live = v3 || has("drawV2");
 
   return (
     <div className="grid grid-cols-12 gap-x-0 gap-y-8 lg:gap-x-8 [&>*]:min-w-0">
@@ -545,13 +555,19 @@ export function LotteryBooth() {
             <h2 className="font-display text-[26px] font-semibold sm:text-[28px]">{t("lot.wheel")}</h2>
           </div>
           <div className="mt-3">
-            <VrfSource consumer={addresses.drawV2} />
+            {v3 ? (
+              <p className="max-w-full text-[12px] font-medium leading-snug text-sub">{t("lot3.source")}</p>
+            ) : (
+              <VrfSource consumer={addresses.drawV2} />
+            )}
           </div>
           <div className="mt-4">
             {demo.active ? (
               <div data-pool-wheel>
                 <DemoWheel />
               </div>
+            ) : v3 ? (
+              <LiveBoothV3 amount={amount} setAmount={setAmount} />
             ) : live ? (
               <LiveBooth amount={amount} setAmount={setAmount} />
             ) : (
@@ -572,13 +588,27 @@ export function LotteryBooth() {
                 </a>
               </p>
             ) : null}
+            {v3 && has("drawV2") ? (
+              <p className="mt-2 text-center text-xs font-medium text-muted">
+                <a className="inline-flex min-h-10 items-center px-1 underline" href="?v2=1#pool">
+                  {t("lot3.openV2")}
+                </a>
+              </p>
+            ) : null}
+            {forceV2 && has("drawV3") ? (
+              <p className="mt-2 text-center text-xs font-medium text-muted">
+                <a className="inline-flex min-h-10 items-center px-1 underline" href="/lottery#pool">
+                  {t("lot3.backV3")}
+                </a>
+              </p>
+            ) : null}
           </div>
         </Panel>
       </div>
       <div className="col-span-12 space-y-8 lg:col-span-5">
         <PayoutTable entry={parseAmount(amount)} />
-        <HowItWorks />
-        <TreasuryNote />
+        <HowItWorks v3={v3} />
+        <TreasuryNote v3={v3} />
       </div>
     </div>
   );

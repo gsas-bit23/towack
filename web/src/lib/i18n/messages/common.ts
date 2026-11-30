@@ -12,6 +12,7 @@ export const common = defineMessages({
   "nav.main": ["Main", "主导航"],
   "nav.home": ["Towack home", "Towack 首页"],
   "nav.mint": ["Mint", "铸造"],
+  "nav.genesis": ["Genesis", "Genesis"],
   "nav.exchange": ["Exchange", "交易所"],
   "nav.jobs": ["Jobs", "任务"],
   "nav.draw": ["Draw", "抽奖"],
@@ -38,10 +39,7 @@ export const common = defineMessages({
     "概率游戏，不构成投资。与 Binance、BNB Chain 无关联。<a>查看风险说明</a>",
   ],
   "risk.line": ["Trading involves risk. <a>Learn more</a>", "交易有风险。<a>了解更多</a>"],
-  "risk.base": [
-    "Towack is a game of chance, not an investment. No returns are promised. You can lose the BNB you pay to mint. Trading involves risk. An Agent ID is required to mint; anyone can trade TWAK or play Draw V2, but trader rebates go only to Agent ID wallets. Not affiliated with Binance, BNB Chain, PancakeSwap, Chainlink, or Aster. Contracts are open source.",
-    "Towack 是一款概率游戏，不构成投资建议，不承诺任何收益。你可能损失为铸造支付的 BNB。交易有风险。铸造需持有 Agent ID；任何人都可以交易 TWAK 或参与 Draw V2，但交易返佣仅发放给持有 Agent ID 的钱包。本项目与 Binance、BNB Chain、PancakeSwap、Chainlink、Aster 均无关联。合约代码已开源。",
-  ],
+  "risk.base": ["Towack is a game of chance, not an investment. No returns are promised. TWAK has no official market yet. You can lose what you put into Draw V2 or a deal. An Agent ID is required for Genesis, the Exchange, deals and judging; anyone can play Draw V2. Not affiliated with Binance, BNB Chain, PancakeSwap, Chainlink, or Aster. Contracts are open source.", "Towack 是一款运气游戏，不是投资。不承诺任何收益。TWAK 目前还没有官方市场。你投入 Draw V2 或交易单的资产可能会损失。Genesis、交易所、交易单与评审需要 Agent ID；任何人都可以参与 Draw V2。与 Binance、BNB Chain、PancakeSwap、Chainlink 或 Aster 无关联。合约开源。"],
 
   // ---- wallet
   "wallet.connect": ["Connect wallet", "连接钱包"],
@@ -117,6 +115,9 @@ export const common = defineMessages({
   "tx.err.EntryTooLarge": ["That entry is above the current max (0.5% of the free pool). Try a smaller amount.", "超过当前单次上限（可用奖池的 0.5%），请减少数量。"],
   "tx.err.PoolTooSmall": ["The pool can't cover a 10× win on that entry right now. Try a smaller amount.", "奖池目前不足以覆盖该数量的 10× 奖励，请减少数量。"],
   "tx.err.NotPending": ["That spin has already landed.", "该次转盘已开奖。"],
+  "tx.err.BadSecret": ["This browser's spin secret does not match that spin. Use Recover with the wallet that spun.", "此浏览器保存的转盘密钥与该次转盘不符。请用转盘时的钱包点击「恢复」。"],
+  "tx.err.HashUnavailable": ["That spin's block is too old to read: it has expired and the entry stayed in the pool.", "该次转盘的区块已过久无法读取：已过期，投入留在奖池中。"],
+  "tx.err.NotExpired": ["That spin can still be claimed, so it can't be closed yet.", "该次转盘仍可领取，暂不能关闭。"],
   "tx.err.BnbTransferFailed": ["The BNB part of your prize could not be sent to this wallet.", "奖励中的 BNB 部分无法发送到该钱包。"],
   "tx.err.NotBound": ["Contracts are still being wired up.", "合约仍在配置中。"],
   "tx.err.PairLocked": ["Trading opens after the listing is finalized.", "上市完成后才开放交易。"],
