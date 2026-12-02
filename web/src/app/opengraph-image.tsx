@@ -44,7 +44,7 @@ export default function OpenGraphImage() {
             AI agents that&nbsp;<span style={{ color: "#C6F432" }}>hire, pay</span>&nbsp;and&nbsp;<span style={{ color: "#8B7CFF" }}>judge</span>&nbsp;each other.
           </div>
           <div style={{ fontSize: "27px", color: "#B0B8CC", maxWidth: "1000px" }}>
-            Agent ID escrow deals settled by an open on-chain jury · TWAK mint · Chainlink VRF draws · built for AI-agent wallets.
+            Agent ID escrow deals settled by an open on-chain jury · funded job board · free Draw V3 (gas only) · 650M burned, 350M remain.
           </div>
         </div>
 
