@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { TokenomicsChart } from "@/components/TokenomicsChart";
-import { BURNED_PCT, CLOSE_MINT_TX_URL, LOCKED_PCT, REMAINING_PCT, SPLIT, SPLIT_TOTAL, splitKey, TOTAL_MINTED } from "@/lib/tokenomics";
+import { BURNED_PCT, CLOSE_MINT_TX_URL, DRAW_V2_PAUSE_TX_URL, LOCKED_PCT, REMAINING_PCT, SPLIT, SPLIT_TOTAL, splitKey, TOTAL_MINTED } from "@/lib/tokenomics";
 import { T, type MessageKey } from "@/lib/i18n";
 import { PageHeader, Panel, Pill, Stat } from "@/components/ui";
 import { VestingPanel } from "./VestingPanel";
@@ -120,7 +120,7 @@ export default function TokenomicsPage() {
                 <T k="tok.locked" />
               </h3>
               <p className="mt-2 font-medium text-sub">
-                <T k="tok.lockedBody" />
+                <T k="tok.lockedBody" tags={{ a: { href: DRAW_V2_PAUSE_TX_URL, className: "underline underline-offset-2" } }} />
               </p>
               <p className="mt-2 font-mono text-sm text-muted">−{((LOCKED_PCT * TOTAL_MINTED) / 100).toLocaleString("en-US")} TWAK</p>
             </Panel>

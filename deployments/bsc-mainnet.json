@@ -87,7 +87,8 @@
     "Do not commit .env, private keys, or Foundry cache/broadcast (gitignored).",
     "Genesis flat migration broadcast 2026-11-23 23:17 PKT after Mateen's go (t228s1033 / t229u): old VRF Genesis 0xD093\u20268038 closed and 7,938,000 TWAK swept; new flat TowackGenesis 0x5B3028454a628F73A5fe9198DE4fddefCC43c73A deployed, funded with 6,000,000 TWAK and opened. 6 txs, 1,273,767 gas, 0.0001273767 BNB at 0.1 gwei (legacy). Sourcify exact_match (creation + runtime) and BscScan/Etherscan verified.",
     "TowackDrawV3 broadcast 2026-11-29 02:55 PKT after Mateen's go (2026-11-29 02:51 AM PKT): 0x9939784783B3b3D6448b581dCeBC48a4310BfB4c deployed and seeded with 10,000,000 TWAK. 3 txs, 1,998,912 gas, 0.0000999456 BNB at 0.05 gwei (legacy). Owner is the 48 h Timelock. Sourcify exact_match (creation + runtime) and BscScan/Etherscan verified. DrawV2 / Launch / Timelock were not modified. Site switch is deferred until the post-mint merge after 2026-11-30 19:17:44 PKT.",
-    "TowackLaunch.closeMint() broadcast 2026-11-30 19:37:36 PKT after Mateen's go to burn the unsold 650M (mintCount was 0). Tx 0x88701e199b5a44c119869b59d389a268f99a215ad1df5115cfdb0861f3c37294, block 136631485, 74,679 gas at 0.05 gwei (legacy). Launch phase=Finalized, Launch TWAK balance=0, TWAK totalSupply=350,000,000."
+    "TowackLaunch.closeMint() broadcast 2026-11-30 19:37:36 PKT after Mateen's go to burn the unsold 650M (mintCount was 0). Tx 0x88701e199b5a44c119869b59d389a268f99a215ad1df5115cfdb0861f3c37294, block 136631485, 74,679 gas at 0.05 gwei (legacy). Launch phase=Finalized, Launch TWAK balance=0, TWAK totalSupply=350,000,000.",
+    "DrawV2.setEntriesPaused(true) executed via Timelock on 2026-12-02 20:37:05 PKT after Mateen's go. Schedule tx 0xd6bcfd739d9283ef2f0679d48d01f5a58dc40cb66488a5e5a557b6b066fb888e (2026-12-01 04:17:58 PKT, block 136635310). Execute tx 0x27cb6d1ac6b27a8ea723bf075a3ab060e58c0738dbf08aa1eab330b4c2a4a959 (block 137023205, 66,631 gas at 0.05 gwei). entriesPaused=true. The 70M TWAK is permanently locked; no new entries. Draw V3 remains the active Draw."
   ],
   "transactions": [
     {
@@ -339,6 +340,28 @@
       "blockNumber": 136306078,
       "status": "0x1",
       "gasUsed": 83548
+    },
+    {
+      "hash": "0xd6bcfd739d9283ef2f0679d48d01f5a58dc40cb66488a5e5a557b6b066fb888e",
+      "url": "https://bscscan.com/tx/0xd6bcfd739d9283ef2f0679d48d01f5a58dc40cb66488a5e5a557b6b066fb888e",
+      "name": "Timelock.schedule(DrawV2.setEntriesPaused(true))",
+      "contractAddress": "0x6E908eE594B447efe7C70A50b17E9d583e674D60",
+      "txType": "CALL",
+      "blockNumber": 136635310,
+      "status": "0x1",
+      "gasUsed": 55999,
+      "calledAtPkt": "2026-12-01 04:17:58 PKT"
+    },
+    {
+      "hash": "0x27cb6d1ac6b27a8ea723bf075a3ab060e58c0738dbf08aa1eab330b4c2a4a959",
+      "url": "https://bscscan.com/tx/0x27cb6d1ac6b27a8ea723bf075a3ab060e58c0738dbf08aa1eab330b4c2a4a959",
+      "name": "Timelock.execute(DrawV2.setEntriesPaused(true))",
+      "contractAddress": "0x6E908eE594B447efe7C70A50b17E9d583e674D60",
+      "txType": "CALL",
+      "blockNumber": 137023205,
+      "status": "0x1",
+      "gasUsed": 66631,
+      "calledAtPkt": "2026-12-02 20:37:05 PKT"
     }
   ],
   "drawV3": {
@@ -397,5 +420,24 @@
     "phaseAfter": "Finalized",
     "launchBalanceAfter": "0",
     "totalSupplyAfter": "350000000"
+  },
+  "drawV2Pause": {
+    "status": "DONE",
+    "go": "Mateen approved executing the queued DrawV2 Timelock pause on 2026-12-02 after the 48h delay.",
+    "scheduledAtPkt": "2026-12-01 04:17:58 PKT",
+    "scheduleHash": "0xd6bcfd739d9283ef2f0679d48d01f5a58dc40cb66488a5e5a557b6b066fb888e",
+    "scheduleUrl": "https://bscscan.com/tx/0xd6bcfd739d9283ef2f0679d48d01f5a58dc40cb66488a5e5a557b6b066fb888e",
+    "scheduleBlockNumber": 136635310,
+    "executedAtPkt": "2026-12-02 20:37:05 PKT",
+    "hash": "0x27cb6d1ac6b27a8ea723bf075a3ab060e58c0738dbf08aa1eab330b4c2a4a959",
+    "url": "https://bscscan.com/tx/0x27cb6d1ac6b27a8ea723bf075a3ab060e58c0738dbf08aa1eab330b4c2a4a959",
+    "blockNumber": 137023205,
+    "gasUsed": 66631,
+    "gasPriceGwei": 0.05,
+    "legacy": true,
+    "target": "0xdf4499f5690474F502a774eCF6B93E73f57944C8",
+    "function": "setEntriesPaused(true)",
+    "entriesPaused": true,
+    "note": "New DrawV2 entries are paused for good. The 70M TWAK cannot be withdrawn and can only leave as prizes already assigned. Draw V3 0x9939784783B3b3D6448b581dCeBC48a4310BfB4c is the active Draw."
   }
 }

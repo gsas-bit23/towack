@@ -4,9 +4,12 @@ import type { MessageKey } from "@/lib/i18n";
 // TowackLaunch.closeMint() burned its whole allocation: the public mint, the initial-LP tokens and the Draw V1 bonus
 // reserve (`burned: true`). 650M burned in tx 0x88701e199b5a44c119869b59d389a268f99a215ad1df5115cfdb0861f3c37294,
 // leaving 350M totalSupply. Draw V2's 70M and the Rebate pool's 100M still exist, but are locked in those contracts
-// and effectively out of circulation (`locked: true`).
+// and effectively out of circulation (`locked: true`). Draw V2 new entries were paused for good on 2026-12-02
+// 20:37:05 PKT (tx 0x27cb6d1ac6b27a8ea723bf075a3ab060e58c0738dbf08aa1eab330b4c2a4a959).
 export const CLOSE_MINT_TX = "0x88701e199b5a44c119869b59d389a268f99a215ad1df5115cfdb0861f3c37294";
 export const CLOSE_MINT_TX_URL = `https://bscscan.com/tx/${CLOSE_MINT_TX}`;
+export const DRAW_V2_PAUSE_TX = "0x27cb6d1ac6b27a8ea723bf075a3ab060e58c0738dbf08aa1eab330b4c2a4a959";
+export const DRAW_V2_PAUSE_TX_URL = `https://bscscan.com/tx/${DRAW_V2_PAUSE_TX}`;
 
 export const SPLIT = [
   { pct: 40, color: "#2A3352", label: "Public mint", note: "400M · burned", burned: true, locked: false },

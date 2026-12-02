@@ -475,11 +475,11 @@ function LiveBooth({ amount, setAmount }: { amount: string; setAmount: (v: strin
       </div>
 
       <div className="mt-2 border-t border-dashed border-line-2 pt-6">
-        <NeedsWallet why={t("lot.connectWhy")} agent="lottery">
+        <NeedsWallet why={paused ? t("lot.v2ConnectWhy") : t("lot.connectWhy")} agent="lottery">
           {bound === false ? (
             <p className="rounded-2xl border border-line bg-gold/5 px-4 py-3 font-medium">{t("lot.notWired")}</p>
           ) : paused ? (
-            <p className="rounded-2xl border border-line bg-gold/5 px-4 py-3 font-medium">{t("lot.paused")}</p>
+            <p className="rounded-2xl border border-line bg-gold/5 px-4 py-3 font-medium">{t("lot.v2Paused")}</p>
           ) : poolOpen === false ? (
             <p className="rounded-2xl border border-line bg-gold/5 px-4 py-3 font-medium">{t("lot.tooSmall", { n: POOL_MIN_ENTRY })}</p>
           ) : (
@@ -543,7 +543,7 @@ export function LotteryBooth() {
   const forceV2 = useQueryFlag("v2", "1") && has("drawV2");
   const [amount, setAmount] = useState("");
   const { t } = useLocale();
-  // Draw V3 is the live booth once configured; `?v2=1` keeps the original DrawV2 booth reachable.
+  // Draw V3 is the live booth; `?v2=1` shows the paused DrawV2 booth (claims still work).
   const v3 = has("drawV3") && !forceV2;
   const live = v3 || has("drawV2");
 

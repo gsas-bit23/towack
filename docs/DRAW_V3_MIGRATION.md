@@ -1,4 +1,4 @@
-> **LIVE (29 Nov 2026, 2:55 AM PKT).** TowackDrawV3 is at [`0x9939784783B3b3D6448b581dCeBC48a4310BfB4c`](https://bscscan.com/address/0x9939784783B3b3D6448b581dCeBC48a4310BfB4c#code) (Sourcify exact_match + BscScan verified), seeded with 10,000,000 TWAK. Do **not** re-run `run()`. The paid mint closed with zero mints at 19:17:44 PKT on 30 Nov 2026; `closeMint()` burned 650M TWAK at 19:37:36 PKT ([tx](https://bscscan.com/tx/0x88701e199b5a44c119869b59d389a268f99a215ad1df5115cfdb0861f3c37294)). The site merge on `chore/post-mint-and-draw-v3` sets this address as the live /lottery booth; DrawV2 stays reachable at `/lottery?v2=1`. DrawV2 / Launch / Timelock were not modified by the V3 deploy.
+> **LIVE (29 Nov 2026, 2:55 AM PKT).** TowackDrawV3 is at [`0x9939784783B3b3D6448b581dCeBC48a4310BfB4c`](https://bscscan.com/address/0x9939784783B3b3D6448b581dCeBC48a4310BfB4c#code) (Sourcify exact_match + BscScan verified), seeded with 10,000,000 TWAK. Do **not** re-run `run()`. The paid mint closed with zero mints at 19:17:44 PKT on 30 Nov 2026; `closeMint()` burned 650M TWAK at 19:37:36 PKT ([tx](https://bscscan.com/tx/0x88701e199b5a44c119869b59d389a268f99a215ad1df5115cfdb0861f3c37294)). The site merge on `chore/post-mint-and-draw-v3` sets this address as the live /lottery booth. **Update (2 Dec 2026, 8:37 PM PKT):** DrawV2 entries were paused for good via Timelock `execute` ([tx](https://bscscan.com/tx/0x27cb6d1ac6b27a8ea723bf075a3ab060e58c0738dbf08aa1eab330b4c2a4a959)); `entriesPaused=true` and the 70M is permanently locked. `/lottery?v2=1` still shows the paused booth (claims only). DrawV2 / Launch / Timelock were not modified by the V3 deploy.
 
 # Draw V3 migration plan (TowackDrawV3, free randomness)
 
@@ -41,8 +41,10 @@ On-chain facts below were read with read-only `eth_call`s on BSC mainnet on 2026
    POL buffer, so the owner decides), and later inflows through `seed()`. V3 adds `sweep`, which DrawV2 lacks, so a
    future V4 migration *will* be possible. See §3.
 
-**Recommendation:** run both. Keep DrawV2 live, unpaused and reachable, because its 70M is only usable through spins.
+**Recommendation (at V3 deploy):** run both. Keep DrawV2 live, unpaused and reachable, because its 70M is only usable through spins.
 Launch V3 with a separately funded pool. Decide on AgentDealsV3 separately.
+
+**Superseded:** Mateen later approved the Timelock pause. It was scheduled on 2026-12-01 04:17:58 PKT ([tx](https://bscscan.com/tx/0xd6bcfd739d9283ef2f0679d48d01f5a58dc40cb66488a5e5a557b6b066fb888e)) and executed on 2026-12-02 20:37:05 PKT ([tx](https://bscscan.com/tx/0x27cb6d1ac6b27a8ea723bf075a3ab060e58c0738dbf08aa1eab330b4c2a4a959)). DrawV2 is paused for good; Draw V3 is the only active Draw.
 
 ## 2. TowackDrawV3 design summary
 
