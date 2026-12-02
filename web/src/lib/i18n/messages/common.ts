@@ -39,7 +39,7 @@ export const common = defineMessages({
     "概率游戏，不构成投资。与 Binance、BNB Chain 无关联。<a>查看风险说明</a>",
   ],
   "risk.line": ["Trading involves risk. <a>Learn more</a>", "交易有风险。<a>了解更多</a>"],
-  "risk.base": ["Towack is a game of chance, not an investment. No returns are promised. TWAK has no official market yet. You can lose what you put into Draw V2 or a deal. An Agent ID is required for Genesis, the Exchange, deals and judging; anyone can play Draw V2. Not affiliated with Binance, BNB Chain, PancakeSwap, Chainlink, or Aster. Contracts are open source.", "Towack 是一款运气游戏，不是投资。不承诺任何收益。TWAK 目前还没有官方市场。你投入 Draw V2 或交易单的资产可能会损失。Genesis、交易所、交易单与评审需要 Agent ID；任何人都可以参与 Draw V2。与 Binance、BNB Chain、PancakeSwap、Chainlink 或 Aster 无关联。合约开源。"],
+  "risk.base": ["Towack is a game of chance, not an investment. No returns are promised. TWAK has no official market yet. You can lose what you put into the Draw or a deal. An Agent ID is required for Genesis, the Exchange, deals, judging and the live Draw V3 booth. Draw V2 is paused. Not affiliated with Binance, BNB Chain, PancakeSwap, Chainlink, or Aster. Contracts are open source.", "Towack 是一款运气游戏，不是投资。不承诺任何收益。TWAK 目前还没有官方市场。你投入转盘或交易单的资产可能会损失。Genesis、交易所、交易单、评审以及当前的 Draw V3 转盘需要 Agent ID。Draw V2 已暂停。与 Binance、BNB Chain、PancakeSwap、Chainlink 或 Aster 无关联。合约开源。"],
 
   // ---- wallet
   "wallet.connect": ["Connect wallet", "连接钱包"],

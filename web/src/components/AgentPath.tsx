@@ -223,7 +223,9 @@ ${footer(BASE_RULES)}`;
     }
     case "lottery": {
       const pending = d.missing || t.missing;
-      const text = `Towack Draw V2 pool wheel entry on BNB Smart Chain mainnet (chain 56) with my Binance Agentic Wallet.
+      const text = `NOTE: Draw V2 new entries are paused for good (70M locked). Use the live Draw V3 booth at https://towack.vercel.app/lottery instead. Do not call DrawV2.enter.
+
+Towack Draw V2 pool wheel (paused; historical entry steps — they will revert EntriesPaused) on BNB Smart Chain mainnet (chain 56) with my Binance Agentic Wallet.
 Contracts: TWAK ${t.addr} · DrawV2 ${d.addr}${pending ? "  (address unavailable: do NOT send anything)" : ""}
 Anyone can enter (no Agent ID needed). Amount: <AMOUNT_TWAK_WEI> (18 decimals, minimum entry applies).
 

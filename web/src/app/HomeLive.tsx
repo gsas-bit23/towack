@@ -1,13 +1,13 @@
 "use client";
 
-// Live parts of the Signal home: hero stats + Genesis / Draw V2 card, all from contract reads (and the Exchange API).
+// Live parts of the Signal home: hero stats + Genesis / Draw V3 card, all from contract reads (and the Exchange API).
 // Nothing here is placeholder data: when a value cannot be read it shows "—".
 
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { formatUnits } from "viem";
 import { useReadContract, useReadContracts } from "wagmi";
-import { agentDealsV2Abi, drawV2Abi } from "@/abi";
+import { agentDealsV2Abi, towackDrawV3Abi } from "@/abi";
 import { AgentMesh } from "@/components/AgentMesh";
 import { api, type Stats } from "@/lib/exchange/client";
 import { AnimatedNumber, ProgressFill, Skeleton, Stagger, StaggerItem, StageIn } from "@/components/motion";
@@ -17,21 +17,21 @@ import { ButtonLink, Pill } from "@/components/ui";
 import { useTowack } from "@/lib/chain";
 import { useLocale, type MessageKey } from "@/lib/i18n";
 
-function useDrawV2Pool() {
+function useDrawV3Pool() {
   const { chainId, addresses } = useTowack();
-  const c = { address: addresses.drawV2, abi: drawV2Abi, chainId } as const;
+  const c = { address: addresses.drawV3, abi: towackDrawV3Abi, chainId } as const;
   const { data, isLoading } = useReadContracts({
     contracts: [
       { ...c, functionName: "availableTwak" },
       { ...c, functionName: "spinCount" },
     ],
-    query: { enabled: Boolean(addresses.drawV2), refetchInterval: 15_000 },
+    query: { enabled: Boolean(addresses.drawV3), refetchInterval: 15_000 },
   });
   const twak = data?.[0]?.result as bigint | undefined;
   const spins = data?.[1]?.result as bigint | undefined;
   return {
-    live: Boolean(addresses.drawV2),
-    loading: Boolean(addresses.drawV2) && isLoading,
+    live: Boolean(addresses.drawV3),
+    loading: Boolean(addresses.drawV3) && isLoading,
     poolTwak: twak === undefined ? undefined : Number(formatUnits(twak, 18)),
     spins: spins === undefined ? undefined : Number(spins),
   };
@@ -136,12 +136,12 @@ export function HomeHero() {
   );
 }
 
-/** Genesis 300 (free claim) + Draw V2 pool wheel: the live ways to get and use TWAK after the paid mint closed. */
+/** Genesis 300 (free claim) + Draw V3 pool wheel: the live ways to get and use TWAK after the paid mint closed. */
 export function HomeGenesis() {
   const { t } = useLocale();
   const { addresses } = useTowack();
   const g = useGenesisState();
-  const pool = useDrawV2Pool();
+  const pool = useDrawV3Pool();
   const claimed = g.mintCount === undefined ? undefined : Number(g.mintCount);
   const pct = claimed === undefined ? 0 : (claimed / GENESIS_CAP) * 100;
   const loading = Boolean(addresses.genesis) && claimed === undefined;

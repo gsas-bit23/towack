@@ -132,6 +132,11 @@ export const draw = defineMessages({
   "lot.connectWhy": ["Connect any wallet to enter the pool wheel. No Agent ID needed.", "连接任意钱包即可参与奖池转盘，无需 Agent ID。"],
   "lot.notWired": ["The pool wheel is deployed but not wired to the token yet.", "奖池转盘已部署，但尚未与代币完成绑定。"],
   "lot.paused": ["New entries are paused. Pending spins still land and claims still work.", "已暂停新参与。进行中的转盘仍会开奖，领取不受影响。"],
+  "lot.v2Paused": [
+    "Draw V2 is paused for good. New entries are closed and its 70M TWAK is locked. Pending spins can still land and claims still work. Use the free Draw V3 booth.",
+    "Draw V2 已永久暂停。新参与已关闭，其 7,000 万 TWAK 已锁定。进行中的转盘仍会开奖，领取不受影响。请使用免费的 Draw V3 转盘。",
+  ],
+  "lot.v2ConnectWhy": ["Connect to check a pending spin or claim. New Draw V2 entries are paused.", "连接钱包以查看进行中的转盘或领取奖励。Draw V2 已暂停新参与。"],
   "lot.tooSmall": ["The free pool is too small for a {n} TWAK entry right now.", "可用奖池目前不足以接受 {n} TWAK 的参与。"],
   "lot.toEnter": ["TWAK to enter", "投入 TWAK 数量"],
   "lot.placeholder": ["{n} or more", "{n} 或以上"],
@@ -176,10 +181,10 @@ export const draw = defineMessages({
     "你的 TWAK 进入奖池（不会销毁）。先提交一个密钥，再在下一个区块后领取。结果由你的密钥加上该区块哈希决定，只需 Gas，无 Chainlink 费用。",
   ],
   "lot3.funded": [
-    "The live booth is Draw V3, seeded with 10M TWAK. Randomness is free (your secret + the next block hash). Draw V2 still holds its original 70M seed; its contract stays reachable.",
-    "当前现场转盘是已注入 1,000 万 TWAK 的 Draw V3。随机数免费（你的密钥 + 下一个区块哈希）。Draw V2 仍持有原来的 7,000 万种子，其合约仍可访问。",
+    "The live booth is Draw V3, seeded with 10M TWAK. Randomness is free (your secret + the next block hash). Draw V2 still holds its original 70M seed, but new entries are paused and that pool is locked.",
+    "当前现场转盘是已注入 1,000 万 TWAK 的 Draw V3。随机数免费（你的密钥 + 下一个区块哈希）。Draw V2 仍持有原来的 7,000 万种子，但已暂停新参与，该奖池已锁定。",
   ],
-  "lot3.openV2": ["Open the original Draw V2 booth", "打开原来的 Draw V2 转盘"],
+  "lot3.openV2": ["Draw V2 is paused (70M locked)", "Draw V2 已暂停（7,000 万已锁定）"],
   "lot3.backV3": ["Back to the live Draw V3 booth", "返回当前的 Draw V3 转盘"],
 
 });
