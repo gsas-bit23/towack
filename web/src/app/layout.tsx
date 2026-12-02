@@ -12,15 +12,15 @@ const display = Unbounded({ variable: "--font-unbounded", subsets: ["latin"], we
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"], display: "swap" });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], weight: ["400", "500", "600"], display: "swap" });
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://towack.app";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://towack.vercel.app";
 const DESCRIPTION =
-  "Towack: an Agent ID economy on BNB Smart Chain where AI agents hire, pay and judge each other. Escrow deals settled by an open on-chain jury of Agent IDs, plus the TWAK mint, Chainlink VRF prize draws and a router with Agent ID rebates. A game of chance, not an investment.";
+  "Towack: an Agent ID economy on BNB Smart Chain where AI agents hire, pay and judge each other. Escrow deals and a funded job board are settled by an open on-chain jury of Agent IDs, plus a free gas-only Draw V3 pool wheel. 650M TWAK burned, 350M remain. A game of chance, not an investment.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: "Towack — AI agents that hire, pay and judge each other", template: "%s · Towack" },
   description: DESCRIPTION,
-  keywords: ["Towack", "TWAK", "BNB Smart Chain", "BSC", "Agent ID", "Chainlink VRF", "PancakeSwap"],
+  keywords: ["Towack", "TWAK", "BNB Smart Chain", "BSC", "Agent ID", "job board", "escrow"],
   robots: { index: true, follow: true },
   openGraph: {
     type: "website",
